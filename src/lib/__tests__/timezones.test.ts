@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import {
+  convertHostMomentToViewerZone,
+  formatBudget,
+  formatOffsetDelta,
+  getTimezoneOffsetMinutes,
+  TIMEZONE_OPTIONS,
+} from "../currencies";
+
+describe("Indian-first Timezone & Currency Utilities", () => {
+  it("prioritizes Asia/Kolkata (IST) and INR first", () => {
+    expect(TIMEZONE_OPTIONS[0]?.id).toBe("Asia/Kolkata");
+    expect(formatBudget(1500, "INR")).toContain("1,500");
+  });
+
+  it("computes exact half-hour IST offset (+330m) and deltas accurately", () => {
+    const winterDate = new Date("2026-12-25T14:30:00Z"); // 8:00 PM IST, 2:30 PM GMT
+    expect(getTimezoneOffsetMinutes("Asia/Kolkata", winterDate)).toBe(330);
+    expect(getTimezoneOffsetMinutes("Europe/London", winterDate)).toBe(0);
+    expect(getTimezoneOffsetMinutes("Asia/Dubai", winterDate)).toBe(240);
+
+    expect(
+      formatOffsetDelta("Asia/Kolkata", "Asia/Kolkata", winterDate)
+    ).toBe("Same timezone as you");
+    expect(
+      formatOffsetDelta("Asia/Kolkata", "Europe/London", winterDate)
+    ).toBe("5h 30m behind you");
+    expect(
+      formatOffsetDelta("Europe/London", "Asia/Kolkata", winterDate)
+    ).toBe("5h 30m ahead of you");
+    expect(
+      formatOffsetDelta("Asia/Kolkata", "Asia/Dubai", winterDate)
+    ).toBe("1h 30m behind you");
+  });
+
+  it("converts an 8:00 PM IST gift-open call accurately to London and Singapore local time", () => {
+    const london = convertHostMomentToViewerZone(
+      "2026-12-25",
+      "20:00",
+      "Asia/Kolkata",
+      "Europe/London"
+    );
+    const singapore = convertHostMomentToViewerZone(
+      "2026-12-25",
+      "20:00",
+      "Asia/Kolkata",
+      "Asia/Singapore"
+    );
+
+    expect(london).toContain("2:30");
+    expect(singapore).toContain("10:30");
+  });
+});
