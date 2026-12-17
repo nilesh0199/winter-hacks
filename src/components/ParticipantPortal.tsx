@@ -39,6 +39,7 @@ import {
   SegmentedPillTabs,
   type NavTabItem,
 } from "./ui/TapPillNav";
+import { ThemeToggle } from "./ui/ThemeToggle";
 import { WaxSealStamp } from "./ui/WaxSealStamp";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 
@@ -608,12 +609,15 @@ export function ParticipantPortal({ token }: { token: string }) {
               </h1>
             </div>
           </div>
-          <div className="hidden md:block">
-            <SegmentedPillTabs
-              items={navItems}
-              activeId={activeTab}
-              onChange={switchTab}
-            />
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <div className="hidden md:block">
+              <SegmentedPillTabs
+                items={navItems}
+                activeId={activeTab}
+                onChange={switchTab}
+              />
+            </div>
           </div>
         </div>
       </header>

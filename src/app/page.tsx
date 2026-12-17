@@ -31,10 +31,10 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
           <Link
             href="/"
-            className="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex min-w-0 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-2.5"
           >
             <BrandLogo size="md" href={null} />
-            <span className="truncate whitespace-nowrap font-serif text-base font-medium tracking-tight text-ink">
+            <span className="hidden truncate whitespace-nowrap font-serif text-base font-medium tracking-tight text-ink min-[410px]:inline">
               Secret Santa<span className="hidden sm:inline">, Sorted</span>
             </span>
           </Link>
@@ -97,90 +97,6 @@ export default function HomePage() {
                   </div>
                 </div>
               ))}
-            </div>
-
-            {/* Architectural cycle blueprint */}
-            <div className="rounded-xl border border-black/15 bg-white p-4">
-              <div className="flex items-center justify-between font-mono text-[11px] text-ink-muted">
-                <span className="inline-flex items-center gap-2 text-ink">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  CYCLE TOPOLOGY PREVIEW
-                </span>
-                <span>MIN CYCLE ≥ 3</span>
-              </div>
-              <svg
-                viewBox="0 0 420 56"
-                className="mt-2.5 w-full"
-                aria-hidden="true"
-              >
-                <line
-                  x1="46"
-                  y1="26"
-                  x2="148"
-                  y2="26"
-                  stroke="#14532D"
-                  strokeWidth="1.8"
-                  className="animate-cycle-flow"
-                />
-                <line
-                  x1="158"
-                  y1="26"
-                  x2="260"
-                  y2="26"
-                  stroke="#14532D"
-                  strokeWidth="1.8"
-                  className="animate-cycle-flow"
-                />
-                <line
-                  x1="270"
-                  y1="26"
-                  x2="372"
-                  y2="26"
-                  stroke="#991B1B"
-                  strokeWidth="1.8"
-                  className="animate-cycle-flow"
-                />
-                {[
-                  { x: 42, city: "BLR" },
-                  { x: 152, city: "LDN" },
-                  { x: 264, city: "YYZ" },
-                  { x: 376, city: "BER" },
-                ].map((node) => (
-                  <g key={node.city}>
-                    <circle
-                      cx={node.x}
-                      cy="26"
-                      r="17"
-                      fill="#FFFFFF"
-                      stroke="#161615"
-                      strokeWidth="1.4"
-                    />
-                    <text
-                      x={node.x}
-                      y="29.5"
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="600"
-                      fontFamily="monospace"
-                      fill="#161615"
-                    >
-                      {node.city}
-                    </text>
-                  </g>
-                ))}
-              </svg>
-              <div className="mt-2 flex items-center justify-between gap-3 border-t border-black/5 pt-2.5">
-                <span className="text-[11px] text-ink-muted">
-                  Simulate Hall bottlenecks &amp; dropout edge merges
-                </span>
-                <Link
-                  href="/demo"
-                  className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-accent hover:underline"
-                >
-                  Open Sandbox
-                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </div>
             </div>
           </section>
 

@@ -201,7 +201,7 @@ export function ResumeAccessModal({
               type="text"
               value={codeOrUrl}
               onChange={(e) => setCodeOrUrl(e.target.value)}
-              placeholder="Paste full /e/… or /r/… link or token"
+              placeholder="Paste /join/…, /r/…, /e/… link, token, or Group Code"
               className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
             />
           )}

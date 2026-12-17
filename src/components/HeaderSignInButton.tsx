@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Gift, User } from "lucide-react";
 import { AuthModal, type AuthUserSummary } from "@/components/AuthModal";
 import { ResumeAccessModal } from "@/components/ResumeAccessModal";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function HeaderSignInButton() {
   const [user, setUser] = useState<AuthUserSummary | null>(null);
@@ -26,6 +27,7 @@ export function HeaderSignInButton() {
 
   return (
     <>
+      <ThemeToggle compact />
       <button
         type="button"
         onClick={() => setResumeOpen(true)}

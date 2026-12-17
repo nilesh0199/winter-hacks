@@ -10,6 +10,37 @@ interface CopyButtonProps {
   className?: string;
 }
 
+export async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below when Clipboard API is unavailable on HTTP LAN origins
+  }
+
+  if (typeof document !== "undefined") {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return copied;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 /**
  * Copy button with crossfade scale+blur icon swap, SVG stroke draw-in checkmark,
  * and expanding ring pulse (UI Motion PDF Part B #1 & #3).
@@ -23,12 +54,9 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyToClipboard(text)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard blocked
     }
   }
 

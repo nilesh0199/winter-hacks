@@ -78,15 +78,21 @@ export function RealSnowCanvas({
         y: Math.random() * height,
         z,
         isBokeh,
-        isTinted: !night && Math.random() < 0.28,
-        radius: isBokeh ? 6.5 + Math.random() * 7.5 : 1.1 + z * 3.0 + Math.random() * 0.7,
+        isTinted: !night && Math.random() < 0.25,
+        radius: isBokeh ? 6.5 + Math.random() * 7.5 : 1.2 + z * 3.1 + Math.random() * 0.7,
         baseSpeed: (0.65 + z * 1.65) * speed * motionScale,
         swayPhase: Math.random() * Math.PI * 2,
         swaySpeed: (0.7 + Math.random() * 1.5) * motionScale,
         swayAmp: 0.7 + z * 2.0,
         twinklePhase: Math.random() * Math.PI * 2,
         twinkleSpeed: (0.02 + Math.random() * 0.035) * motionScale,
-        baseOpacity: isBokeh ? 0.24 + Math.random() * 0.26 : 0.42 + z * 0.5,
+        baseOpacity: isBokeh
+          ? night
+            ? 0.24 + Math.random() * 0.26
+            : 0.34 + Math.random() * 0.28
+          : night
+            ? 0.42 + z * 0.5
+            : 0.62 + z * 0.36,
         vx: 0,
         vy: 0,
       };
@@ -105,21 +111,21 @@ export function RealSnowCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // Sky gradient calibrated to Secret Santa, Sorted pine night or cream stationery day
+      // Sky gradient calibrated to deep pine night or crisp frosted winter-slate morning
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
       if (night) {
         bgGrad.addColorStop(0, "#0A1510");
         bgGrad.addColorStop(0.55, "#0E1C16");
         bgGrad.addColorStop(1, "#152B21");
       } else {
-        bgGrad.addColorStop(0, "#DFD9CC");
-        bgGrad.addColorStop(0.55, "#EAE5DA");
-        bgGrad.addColorStop(1, "#F5F2EB");
+        bgGrad.addColorStop(0, "#3D5A68");
+        bgGrad.addColorStop(0.55, "#537382");
+        bgGrad.addColorStop(1, "#6E8F9D");
       }
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Ambient radial winter glow behind snow
+      // Ambient radial winter glow behind snow (subtle so flakes pop cleanly)
       const glowGrad = ctx.createRadialGradient(
         width * 0.5,
         height * 0.24,
@@ -133,8 +139,8 @@ export function RealSnowCanvas({
         glowGrad.addColorStop(0.5, "rgba(20, 83, 45, 0.14)");
         glowGrad.addColorStop(1, "transparent");
       } else {
-        glowGrad.addColorStop(0, "rgba(255, 255, 255, 0.8)");
-        glowGrad.addColorStop(0.6, "rgba(255, 255, 255, 0.25)");
+        glowGrad.addColorStop(0, "rgba(226, 240, 247, 0.22)");
+        glowGrad.addColorStop(0.55, "rgba(186, 214, 226, 0.10)");
         glowGrad.addColorStop(1, "transparent");
       }
       ctx.fillStyle = glowGrad;
@@ -202,7 +208,7 @@ export function RealSnowCanvas({
         const [r, g, b] = night
           ? [255, 255, 255]
           : f.isTinted
-            ? [110, 146, 124]
+            ? [226, 242, 250]
             : [255, 255, 255];
 
         const flakeGrad = ctx.createRadialGradient(
@@ -215,14 +221,14 @@ export function RealSnowCanvas({
         );
 
         if (f.isBokeh) {
-          flakeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.72})`);
-          flakeGrad.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, ${alpha * 0.42})`);
-          flakeGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${alpha * 0.12})`);
+          flakeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.78})`);
+          flakeGrad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, ${alpha * 0.46})`);
+          flakeGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${alpha * 0.14})`);
           flakeGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
         } else {
           flakeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha})`);
-          flakeGrad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, ${alpha * 0.82})`);
-          flakeGrad.addColorStop(0.7, `rgba(${r}, ${g}, ${b}, ${alpha * 0.28})`);
+          flakeGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${alpha * 0.86})`);
+          flakeGrad.addColorStop(0.76, `rgba(${r}, ${g}, ${b}, ${alpha * 0.34})`);
           flakeGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
         }
 
@@ -296,7 +302,7 @@ export function RealSnowCanvas({
         height: "100%",
         background: night
           ? "linear-gradient(180deg, #0A1510 0%, #0E1C16 55%, #152B21 100%)"
-          : "linear-gradient(180deg, #DFD9CC 0%, #EAE5DA 55%, #F5F2EB 100%)",
+          : "linear-gradient(180deg, #3D5A68 0%, #537382 55%, #6E8F9D 100%)",
       }}
     />
   );

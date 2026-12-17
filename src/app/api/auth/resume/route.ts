@@ -3,11 +3,13 @@ import { getSessionUser } from "@/lib/auth/jwt";
 import { verifyPin } from "@/lib/crypto/seal";
 import { storage } from "@/lib/storage/fileStore";
 
-function extractSlug(raw: string): string {
-  const trimmed = raw.trim();
-  const match = trimmed.match(/\/(?:e|r)\/([A-Za-z0-9_-]+)/);
-  if (match) return match[1];
-  return trimmed;
+function extractSlug(raw: string): { kind?: "join" | "path"; slug: string } {
+  const trimmed = raw.trim().replace(/[.,;!?)\]]+$/, "");
+  const joinMatch = trimmed.match(/(?:^|\/)join\/([A-Za-z0-9_-]+)/i);
+  if (joinMatch) return { kind: "join", slug: joinMatch[1] };
+  const routeMatch = trimmed.match(/(?:^|\/)(?:e|r)\/([A-Za-z0-9_-]+)/);
+  if (routeMatch) return { kind: "path", slug: routeMatch[1] };
+  return { slug: trimmed };
 }
 
 export async function POST(req: NextRequest) {
@@ -22,36 +24,47 @@ export async function POST(req: NextRequest) {
     };
 
     if (body.mode === "link") {
-      const slug = extractSlug(body.codeOrUrl ?? "");
+      const { kind, slug } = extractSlug(body.codeOrUrl ?? "");
       if (!slug) {
         return NextResponse.json(
-          { error: "Paste an organizer code, invite link, or reveal token." },
+          { error: "Paste an invite link, Group Code, organizer link, or token." },
           { status: 400 }
         );
       }
 
-      const orgEx = await storage.getExchangeByOrganizerCode(slug);
-      if (orgEx) {
-        return NextResponse.json({
-          redirectTo: `/e/${orgEx.organizerCode}`,
-          role: "organizer",
-          title: orgEx.title,
-        });
+      if (kind !== "join") {
+        const orgEx = await storage.getExchangeByOrganizerCode(slug);
+        if (orgEx) {
+          return NextResponse.json({
+            redirectTo: `/e/${orgEx.organizerCode}`,
+            role: "organizer",
+            title: orgEx.title,
+          });
+        }
+
+        const partFound = await storage.getExchangeByRevealToken(slug);
+        if (partFound) {
+          return NextResponse.json({
+            redirectTo: `/r/${slug}`,
+            role: "participant",
+            title: partFound.exchange.title,
+          });
+        }
       }
 
-      const partFound = await storage.getExchangeByRevealToken(slug);
-      if (partFound) {
+      const joinEx = await storage.getExchangeByJoinCode(slug.toUpperCase());
+      if (joinEx) {
         return NextResponse.json({
-          redirectTo: `/r/${slug}`,
+          redirectTo: `/join/${joinEx.joinCode}`,
           role: "participant",
-          title: partFound.exchange.title,
+          title: joinEx.title,
         });
       }
 
       return NextResponse.json(
         {
           error:
-            "Could not find an exchange or portal matching that code. Try signing in with your Group Code + Name instead.",
+            "Could not find an exchange or portal matching that link or code. Check the URL or try Group Code + Name instead.",
         },
         { status: 404 }
       );

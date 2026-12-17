@@ -67,6 +67,7 @@ export function WinterSnowfall({ enabled = true }: { enabled?: boolean }) {
       tick += 0.015;
       ctx.clearRect(0, 0, width, height);
 
+      const isDark = document.documentElement.classList.contains("dark");
       for (const f of flakes) {
         f.y += f.vy;
         f.x += f.vx + Math.sin(tick + f.driftPhase) * 0.22;
@@ -79,13 +80,17 @@ export function WinterSnowfall({ enabled = true }: { enabled?: boolean }) {
 
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        // Subtle pine-frost / warm snow tint visible against #FAF9F7 paper
-        ctx.fillStyle = `rgba(20, 83, 45, ${f.alpha * 0.18})`;
+        // Subtle pine-frost tint in light mode; soft luminous frost in dark mode
+        ctx.fillStyle = isDark
+          ? `rgba(244, 241, 234, ${f.alpha * 0.16})`
+          : `rgba(20, 83, 45, ${f.alpha * 0.18})`;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(f.x - 0.4, f.y - 0.4, f.r * 0.72, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha * 0.9})`;
+        ctx.fillStyle = isDark
+          ? `rgba(255, 255, 255, ${f.alpha * 0.45})`
+          : `rgba(255, 255, 255, ${f.alpha * 0.9})`;
         ctx.fill();
       }
 

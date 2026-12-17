@@ -1,23 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
+import { useSiteTheme } from "@/lib/theme";
 import { BrandLogo } from "./BrandLogo";
 import { RealSnowCanvas } from "./RealSnowCanvas";
 
 /**
  * Interactive Winter Valley Footer powered by @palakonweb's Rewamp-UI RealSnow
- * cursor-draft snowfall canvas, Framer Motion spring Day/Night toggle,
+ * cursor-draft snowfall canvas, synced site-wide Day/Night toggle,
  * editorial wordmark, and Team Bugging Bad stationery colophon.
  */
 export function WinterVillageFooter() {
-  const [night, setNight] = useState(true);
+  const [theme, , toggleTheme] = useSiteTheme();
+  const night = theme === "dark";
 
   const groundBg = night ? "#12241C" : "#F8F6F2";
   const wordmarkColor = night ? "#F8F6F2" : "#161615";
   const subTextColor = night ? "rgba(248,246,242,0.70)" : "rgba(22,22,21,0.64)";
+  const skyTextColor = "rgba(248,246,242,0.90)";
 
   return (
     <footer className="mt-16 border-t border-black/10">
@@ -28,7 +31,7 @@ export function WinterVillageFooter() {
           style={{
             background: night
               ? "linear-gradient(180deg, #0A1510 0%, #0E1C16 55%, #152B21 100%)"
-              : "linear-gradient(180deg, #DFD9CC 0%, #EAE5DA 55%, #F5F2EB 100%)",
+              : "linear-gradient(180deg, #3D5A68 0%, #537382 55%, #6E8F9D 100%)",
           }}
         >
           <div className="absolute inset-0">
@@ -44,8 +47,8 @@ export function WinterVillageFooter() {
           >
             <path
               d="M0 32 C 260 4, 520 42, 820 18 C 1080 0, 1280 34, 1440 16 L 1440 44 L 0 44 Z"
-              fill={night ? "#152920" : "#EAE4D9"}
-              opacity="0.7"
+              fill={night ? "#152920" : "#CFDDE3"}
+              opacity="0.82"
             />
             <path
               d="M0 38 C 320 18, 640 42, 980 24 C 1180 14, 1340 30, 1440 24 L 1440 44 L 0 44 Z"
@@ -59,13 +62,13 @@ export function WinterVillageFooter() {
               <div className="space-y-0.5">
                 <span
                   className="block font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-300"
-                  style={{ color: subTextColor }}
+                  style={{ color: skyTextColor }}
                 >
                   {night ? "Cozy Eve · Winter Valley" : "Crisp Morning · Winter Valley"}
                 </span>
                 <span
-                  className="hidden font-mono text-[10px] opacity-65 sm:block"
-                  style={{ color: subTextColor }}
+                  className="hidden font-mono text-[10px] opacity-80 sm:block"
+                  style={{ color: skyTextColor }}
                 >
                   Move cursor across the sky to stir the snowfall
                 </span>
@@ -75,9 +78,9 @@ export function WinterVillageFooter() {
                 type="button"
                 role="switch"
                 aria-checked={night}
-                aria-label="Toggle winter footer day and night mode"
+                aria-label="Toggle site dark and light mode"
                 whileTap={{ scale: 0.94 }}
-                onClick={() => setNight((v) => !v)}
+                onClick={toggleTheme}
                 className={`pointer-events-auto inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[11px] font-medium transition-colors duration-200 ${
                   night
                     ? "border-white/20 bg-white/10 text-white hover:bg-white/15"
@@ -117,8 +120,8 @@ export function WinterVillageFooter() {
             {/* Subtle horizon caption floating near bottom ridge */}
             <div className="flex items-end justify-between">
               <span
-                className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-75"
-                style={{ color: subTextColor }}
+                className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-85"
+                style={{ color: skyTextColor }}
               >
                 Organizer-blind sealed dispatch
               </span>

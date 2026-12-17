@@ -6,10 +6,11 @@ interface HoldToConfirmButtonProps {
   label: string;
   holdingLabel?: string;
   completedLabel?: string;
-  onConfirm: () => void | Promise<void>;
+  onConfirm: () => boolean | void | Promise<boolean | void>;
   disabled?: boolean;
   variant?: "danger" | "accent";
   durationMs?: number;
+  icon?: React.ReactNode;
   className?: string;
 }
 
@@ -28,6 +29,7 @@ export function HoldToConfirmButton({
   disabled = false,
   variant = "danger",
   durationMs = 1000,
+  icon,
   className = "",
 }: HoldToConfirmButtonProps) {
   const [holding, setHolding] = useState(false);
@@ -60,7 +62,11 @@ export function HoldToConfirmButton({
     setProgress(1);
     setBusy(true);
     try {
-      await onConfirm();
+      const result = await onConfirm();
+      if (result === false) {
+        setProgress(0);
+        return;
+      }
       setDone(true);
       setTimeout(() => {
         setDone(false);
@@ -127,7 +133,7 @@ export function HoldToConfirmButton({
     : busy
       ? "Processing…"
       : holding
-        ? `${holdingLabel} ${percent}%`
+        ? holdingLabel
         : label;
 
   return (
@@ -169,10 +175,10 @@ export function HoldToConfirmButton({
 
       {/* Base text layer */}
       <span className="relative z-10 flex items-center justify-center gap-2 whitespace-nowrap">
-        {done && (
+        {done ? (
           <svg
             viewBox="0 0 16 16"
-            className="h-4 w-4 text-white"
+            className="h-4 w-4 shrink-0 text-white"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.2"
@@ -181,6 +187,8 @@ export function HoldToConfirmButton({
           >
             <path d="M3.5 8.5L6.5 11.5L12.5 4.5" className="animate-check-draw" />
           </svg>
+        ) : (
+          icon
         )}
         <span>{displayText}</span>
       </span>
@@ -194,10 +202,10 @@ export function HoldToConfirmButton({
           transition: holding ? "none" : "clip-path 180ms ease-out",
         }}
       >
-        {done && (
+        {done ? (
           <svg
             viewBox="0 0 16 16"
-            className="h-4 w-4 text-white"
+            className="h-4 w-4 shrink-0 text-white"
             fill="none"
             stroke="currentColor"
             strokeWidth="2.2"
@@ -206,6 +214,8 @@ export function HoldToConfirmButton({
           >
             <path d="M3.5 8.5L6.5 11.5L12.5 4.5" className="animate-check-draw" />
           </svg>
+        ) : (
+          icon
         )}
         <span>{displayText}</span>
       </span>

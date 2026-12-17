@@ -32,7 +32,7 @@ import type { OrganizerExchangeView } from "@/lib/sanitize";
 import { RecoveryActionsBar } from "./HeaderSignInButton";
 import { BrandLogo } from "./ui/BrandLogo";
 import { ConfettiBurst } from "./ui/ConfettiBurst";
-import { CopyButton } from "./ui/CopyButton";
+import { CopyButton, copyToClipboard } from "./ui/CopyButton";
 import { DrawCeremonyModal } from "./ui/DrawCeremonyModal";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 import { Modal } from "./ui/Modal";
@@ -45,6 +45,7 @@ import {
   SegmentedPillTabs,
   type NavTabItem,
 } from "./ui/TapPillNav";
+import { ThemeToggle } from "./ui/ThemeToggle";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 
 type TabId = "participants" | "rules" | "privacy";
@@ -97,8 +98,11 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
     explanation: string;
   } | null>(null);
 
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "";
+  const [origin, setOrigin] = useState("");
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
 
   const switchTab = useCallback(
     (nextTab: TabId) => {
@@ -201,16 +205,15 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
 
   async function handleCopyAllLinks() {
     if (!exchange) return;
-    const text = exchange.participants
-      .filter((p) => p.status === "active")
-      .map((p) => `${p.name}: ${origin}/r/${p.revealToken}`)
-      .join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setToast("Copied all active invite links");
+    const text = [
+      `Group Invite: ${origin}/join/${exchange.joinCode} (Code: ${exchange.joinCode})`,
+      ...exchange.participants
+        .filter((p) => p.status === "active")
+        .map((p) => `${p.name}: ${origin}/r/${p.revealToken}`),
+    ].join("\n");
+    if (await copyToClipboard(text)) {
+      setToast("Copied group & participant invite links");
       setTimeout(() => setToast(null), 2200);
-    } catch {
-      // Ignore clipboard failure
     }
   }
 
@@ -483,6 +486,7 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle compact />
             <div className="hidden md:block">
               <SegmentedPillTabs
                 items={navItems}
@@ -538,20 +542,27 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
           </div>
 
           <div className="grid grid-cols-1 divide-y divide-black/10 border-y border-black/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="flex items-center justify-between py-3 sm:pr-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 sm:pr-4">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
-                  Group Code
+                  Group Code &amp; Invite
                 </p>
                 <p className="mt-0.5 font-mono text-sm font-semibold text-ink">
                   {exchange.joinCode}
                 </p>
               </div>
-              <CopyButton
-                text={exchange.joinCode}
-                label="Copy"
-                copiedLabel="Copied"
-              />
+              <div className="flex items-center gap-1.5">
+                <CopyButton
+                  text={exchange.joinCode}
+                  label="Code"
+                  copiedLabel="Copied"
+                />
+                <CopyButton
+                  text={`${origin}/join/${exchange.joinCode}`}
+                  label="Invite link"
+                  copiedLabel="Link copied"
+                />
+              </div>
             </div>
 
             <div className="py-3 sm:px-4">
@@ -1038,24 +1049,39 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
           <section className="space-y-4">
             <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0 flex-1">
                   <h3 className="text-sm font-semibold text-ink">
-                    Fallback Access &amp; Recovery Code
+                    Group Invite Link &amp; Recovery Code
                   </h3>
                   <p className="mt-1 text-xs text-ink-muted">
-                    Share Group Code{" "}
+                    Share the Group Invite Link{" "}
+                    <Link
+                      href={`/join/${exchange.joinCode}`}
+                      target="_blank"
+                      className="break-all rounded bg-surface-subtle px-1.5 py-0.5 font-mono font-semibold text-accent underline-offset-2 hover:underline"
+                    >
+                      {`${origin}/join/${exchange.joinCode}`}
+                    </Link>{" "}
+                    or Group Code{" "}
                     <code className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono font-semibold text-ink">
                       {exchange.joinCode}
                     </code>{" "}
-                    so participants who misplace their link can sign back in
-                    with their name from the homepage.
+                    so friends can join in draft mode or recover their private link
+                    with their name.
                   </p>
                 </div>
-                <CopyButton
-                  text={exchange.joinCode}
-                  label="Copy Group Code"
-                  copiedLabel="Code copied"
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <CopyButton
+                    text={`${origin}/join/${exchange.joinCode}`}
+                    label="Copy invite link"
+                    copiedLabel="Link copied"
+                  />
+                  <CopyButton
+                    text={exchange.joinCode}
+                    label="Copy Group Code"
+                    copiedLabel="Code copied"
+                  />
+                </div>
               </div>
 
               <form

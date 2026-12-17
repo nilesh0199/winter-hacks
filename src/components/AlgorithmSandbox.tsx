@@ -9,6 +9,7 @@ import { solveFairMatching } from "@/lib/matching/solver";
 import type { ExclusionRule, Participant } from "@/lib/types";
 import { BrandLogo } from "./ui/BrandLogo";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
+import { ThemeToggle } from "./ui/ThemeToggle";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 
 type PresetKey = "bypass" | "blocked-bypass" | "hall-bottleneck";
@@ -221,14 +222,17 @@ export function AlgorithmSandbox() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => selectPreset(presetKey)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              onClick={() => selectPreset(presetKey)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
         </div>
       </header>
 
@@ -349,19 +353,12 @@ export function AlgorithmSandbox() {
                       cx={pt.x}
                       cy={pt.y}
                       r={19}
-                      fill={
+                      className={
                         isDropped
-                          ? "#FEE2E2"
+                          ? "fill-danger-soft stroke-danger"
                           : isChanged
-                            ? "#DCFCE7"
-                            : "#FFFFFF"
-                      }
-                      stroke={
-                        isDropped
-                          ? "#B91C1C"
-                          : isChanged
-                            ? "#14532D"
-                            : "#171717"
+                            ? "fill-accent-soft stroke-accent"
+                            : "fill-surface-card stroke-ink"
                       }
                       strokeWidth={isDropped || isChanged ? 2.2 : 1.4}
                     />
@@ -371,7 +368,7 @@ export function AlgorithmSandbox() {
                       textAnchor="middle"
                       fontSize="11"
                       fontWeight="600"
-                      fill={isDropped ? "#B91C1C" : "#171717"}
+                      className={isDropped ? "fill-danger" : "fill-ink"}
                     >
                       {p.name.slice(0, 6)}
                     </text>

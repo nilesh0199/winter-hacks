@@ -10,7 +10,7 @@ import {
   TIMEZONE_OPTIONS,
 } from "@/lib/currencies";
 import { saveRecentExchange } from "@/lib/recentExchanges";
-import { MagneticWrap } from "./ui/MagneticButton";
+import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
 
 interface DraftPerson {
@@ -75,19 +75,18 @@ export function CreateExchangeForm() {
     setError(null);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function createExchange(): Promise<boolean> {
     setError(null);
     const cleaned = participants.filter((p) => p.name.trim().length > 0);
     if (!title.trim()) {
       setError("Please give your exchange a title.");
-      return;
+      return false;
     }
     if (cleaned.length < 3 && minCycleLength === 3) {
       setError(
         "Add at least 3 participants (or allow mutual pairs for 2-person groups)."
       );
-      return;
+      return false;
     }
 
     setSubmitting(true);
@@ -112,7 +111,7 @@ export function CreateExchangeForm() {
       if (!res.ok) {
         setError(data.error || "Could not create exchange.");
         setSubmitting(false);
-        return;
+        return false;
       }
       saveRecentExchange({
         id: data.id,
@@ -123,15 +122,17 @@ export function CreateExchangeForm() {
         updatedAt: new Date().toISOString(),
       });
       router.push(`/e/${data.organizerCode}`);
+      return true;
     } catch {
       setError("Network error creating exchange.");
       setSubmitting(false);
+      return false;
     }
   }
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => e.preventDefault()}
       className="rounded-xl border border-black/15 bg-white p-6 sm:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-5">
@@ -359,18 +360,20 @@ export function CreateExchangeForm() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-muted">
-          You&apos;ll configure exclusions and run the blind draw on the next step.
+          Press and hold to set up your exchange, then configure exclusions on
+          the next step.
         </p>
-        <MagneticWrap strength={0.18}>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
-          >
-            {submitting ? "Creating…" : "Create organizer workspace"}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </MagneticWrap>
+        <HoldToConfirmButton
+          label="Hold to launch exchange"
+          holdingLabel="Launching exchange…"
+          completedLabel="Exchange ready"
+          variant="accent"
+          durationMs={900}
+          icon={<ArrowRight className="h-4 w-4 shrink-0" />}
+          disabled={submitting}
+          onConfirm={createExchange}
+          className="w-full sm:w-auto sm:min-w-[238px]"
+        />
       </div>
     </form>
   );

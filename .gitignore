@@ -10,6 +10,7 @@ build/
 
 # Local persistence & environment
 .data/
+.audit/
 .env
 .env.local
 .env.development.local

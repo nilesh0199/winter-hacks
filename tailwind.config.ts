@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -15,23 +16,23 @@ const config: Config = {
       },
       colors: {
         surface: {
-          DEFAULT: "#F8F6F2",
-          card: "#FFFFFF",
-          subtle: "#EFECE6",
+          DEFAULT: "rgb(var(--c-surface) / <alpha-value>)",
+          card: "rgb(var(--c-surface-card) / <alpha-value>)",
+          subtle: "rgb(var(--c-surface-subtle) / <alpha-value>)",
         },
         ink: {
-          DEFAULT: "#161615",
-          muted: "#5C5852",
-          subtle: "#78736A",
+          DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",
+          muted: "rgb(var(--c-ink-muted) / <alpha-value>)",
+          subtle: "rgb(var(--c-ink-subtle) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "#14532D",
-          hover: "#166534",
-          soft: "#DCFCE7",
+          DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
+          hover: "rgb(var(--c-accent-hover) / <alpha-value>)",
+          soft: "rgb(var(--c-accent-soft) / <alpha-value>)",
         },
         danger: {
-          DEFAULT: "#991B1B",
-          soft: "#FEE2E2",
+          DEFAULT: "rgb(var(--c-danger) / <alpha-value>)",
+          soft: "rgb(var(--c-danger-soft) / <alpha-value>)",
         },
       },
       boxShadow: {

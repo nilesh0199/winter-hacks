@@ -7,6 +7,7 @@ import { formatBudget } from "@/lib/currencies";
 import { AuthModal, type AuthUserSummary } from "./AuthModal";
 import { BrandLogo } from "./ui/BrandLogo";
 import { AccountSkeleton } from "./ui/SkeletonCard";
+import { ThemeToggle } from "./ui/ThemeToggle";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 
 interface AccountMeResponse {
@@ -82,16 +83,19 @@ export function AccountHub() {
             </span>
           </div>
 
-          {data?.user && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact />
+            {data?.user && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
