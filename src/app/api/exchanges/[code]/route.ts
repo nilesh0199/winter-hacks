@@ -32,6 +32,8 @@ export async function PATCH(
     currency?: string;
     shippingDeadline?: string;
     exchangeDate?: string;
+    exchangeTime?: string;
+    hostTimezone?: string;
     minCycleLength?: 2 | 3;
     organizerPin?: string;
   };
@@ -54,6 +56,14 @@ export async function PATCH(
         : curr.shippingDeadline,
     exchangeDate:
       body.exchangeDate !== undefined ? body.exchangeDate : curr.exchangeDate,
+    exchangeTime:
+      body.exchangeTime !== undefined
+        ? body.exchangeTime.trim() || curr.exchangeTime
+        : curr.exchangeTime,
+    hostTimezone:
+      body.hostTimezone !== undefined
+        ? body.hostTimezone.trim() || curr.hostTimezone
+        : curr.hostTimezone,
     minCycleLength:
       curr.status === "draft" && (body.minCycleLength === 2 || body.minCycleLength === 3)
         ? body.minCycleLength

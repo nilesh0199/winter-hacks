@@ -251,3 +251,46 @@ export function AccountSkeleton() {
     </div>
   );
 }
+
+/**
+ * 1:1 Layout-matched skeleton for GroupInviteClient (/join/[joinCode]).
+ */
+export function GroupInviteSkeleton() {
+  return (
+    <div
+      className="flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid"
+      aria-busy="true"
+      aria-label="Loading group invite"
+    >
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex items-center gap-2.5">
+            <Bar className="h-9 w-9 rounded-full" />
+            <Bar className="hidden h-4 w-36 min-[410px]:block" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Bar className="h-9 w-9 rounded-full" />
+            <Bar className="h-9 w-24 rounded-full" />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full space-y-5 rounded-xl border border-black/15 bg-white p-6 sm:p-8">
+          <div className="flex items-center justify-between">
+            <Bar className="h-3 w-40" />
+            <Bar className="h-3 w-28" />
+          </div>
+          <Bar className="h-9 w-3/4 rounded-lg" />
+          <div className="grid grid-cols-3 gap-3 border-y border-black/10 py-4">
+            <Bar className="h-10 rounded-lg" />
+            <Bar className="h-10 rounded-lg" />
+            <Bar className="h-10 rounded-lg" />
+          </div>
+          <Bar className="h-11 w-full rounded-xl" />
+          <Bar className="h-11 w-full rounded-xl" />
+        </div>
+      </main>
+    </div>
+  );
+}

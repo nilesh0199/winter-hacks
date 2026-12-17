@@ -17,10 +17,11 @@ import { AuthModal } from "./AuthModal";
 import { HeaderSignInButton, RecoveryActionsBar } from "./HeaderSignInButton";
 import { BrandLogo } from "./ui/BrandLogo";
 import { MagneticWrap } from "./ui/MagneticButton";
+import { GroupInviteSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 
-interface InviteSummary {
+export interface InviteSummary {
   id: string;
   title: string;
   description?: string;
@@ -36,17 +37,27 @@ interface InviteSummary {
   activeCount: number;
 }
 
-export function GroupInviteClient({ joinCode }: { joinCode: string }) {
+export function GroupInviteClient({
+  joinCode,
+  initialInvite,
+  initialNotFoundMsg = null,
+}: {
+  joinCode: string;
+  initialInvite?: InviteSummary | null;
+  initialNotFoundMsg?: string | null;
+}) {
   const router = useRouter();
-  const [invite, setInvite] = useState<InviteSummary | null>(null);
+  const [invite, setInvite] = useState<InviteSummary | null>(initialInvite ?? null);
   const [loading, setLoading] = useState(true);
-  const [notFoundMsg, setNotFoundMsg] = useState<string | null>(null);
+  const [notFoundMsg, setNotFoundMsg] = useState<string | null>(initialNotFoundMsg);
 
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
   const [pin, setPin] = useState("");
+  const [mounted, setMounted] = useState(false);
   const [needsPin, setNeedsPin] = useState(false);
+  const [settingNewPin, setSettingNewPin] = useState(false);
   const [needsAccount, setNeedsAccount] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -54,6 +65,7 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setMounted(true);
     try {
       const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (browserTz && TIMEZONE_OPTIONS.some((z) => z.id === browserTz)) {
@@ -65,8 +77,18 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
   }, []);
 
   useEffect(() => {
+    if (initialInvite !== undefined) {
+      const timer = setTimeout(() => setLoading(false), 220);
+      return () => clearTimeout(timer);
+    }
     let active = true;
-    fetch(`/api/join/${encodeURIComponent(joinCode)}`, { cache: "no-store" })
+    const ctrl = new AbortController();
+    const timeoutId = setTimeout(() => ctrl.abort(), 5000);
+
+    fetch(`/api/join/${encodeURIComponent(joinCode)}`, {
+      cache: "no-store",
+      signal: ctrl.signal,
+    })
       .then(async (res) => {
         const json = await res.json();
         if (!active) return;
@@ -85,12 +107,15 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
           setNotFoundMsg("Could not load invite details right now.");
           setLoading(false);
         }
-      });
+      })
+      .finally(() => clearTimeout(timeoutId));
 
     return () => {
       active = false;
+      clearTimeout(timeoutId);
+      ctrl.abort();
     };
-  }, [joinCode]);
+  }, [joinCode, initialInvite]);
 
   async function submitJoin(e?: React.FormEvent) {
     e?.preventDefault();
@@ -114,7 +139,14 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.pinRequired) setNeedsPin(true);
+        if (data.pinRequired) {
+          setNeedsPin(true);
+          setSettingNewPin(false);
+        }
+        if (data.setPinRequired) {
+          setNeedsPin(true);
+          setSettingNewPin(true);
+        }
         if (data.accountRequired || data.wrongAccount) setNeedsAccount(true);
         setError(data.error || "Could not open your portal.");
         setSubmitting(false);
@@ -129,6 +161,14 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
         path: data.redirectTo,
         updatedAt: new Date().toISOString(),
       });
+      if (pin.trim().length >= 4 && typeof data.redirectTo === "string") {
+        const revealSlug = data.redirectTo.replace(/^\/r\//, "");
+        try {
+          sessionStorage.setItem(`sss_pin_${revealSlug}`, pin.trim());
+        } catch {
+          // Ignore sessionStorage restrictions
+        }
+      }
       router.push(data.redirectTo);
     } catch {
       setError("Network error joining exchange.");
@@ -138,8 +178,12 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
 
   const viewerTz = timezone || DEFAULT_TIMEZONE;
 
+  if (loading) {
+    return <GroupInviteSkeleton />;
+  }
+
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid">
+    <div className="animate-handoff-in flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid">
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
           <Link
@@ -158,19 +202,7 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
       </header>
 
       <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
-        {loading ? (
-          <div className="w-full space-y-5 rounded-xl border border-black/15 bg-white p-6 sm:p-8">
-            <div className="skeleton-shimmer h-3 w-36 rounded-full" />
-            <div className="skeleton-shimmer h-8 w-3/4 rounded-lg" />
-            <div className="grid grid-cols-3 gap-3 border-y border-black/10 py-4">
-              <div className="skeleton-shimmer h-10 rounded-lg" />
-              <div className="skeleton-shimmer h-10 rounded-lg" />
-              <div className="skeleton-shimmer h-10 rounded-lg" />
-            </div>
-            <div className="skeleton-shimmer h-11 w-full rounded-xl" />
-            <div className="skeleton-shimmer h-11 w-full rounded-xl" />
-          </div>
-        ) : !invite || notFoundMsg ? (
+        {!invite || notFoundMsg ? (
           <div className="w-full rounded-xl border border-black/15 bg-white p-8 text-center">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
               Invite Not Found
@@ -238,12 +270,14 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
                   Gift Open
                 </p>
                 <p className="mt-0.5 font-mono text-sm font-semibold text-ink">
-                  {convertHostMomentToViewerZone(
-                    invite.exchangeDate,
-                    invite.exchangeTime,
-                    invite.hostTimezone,
-                    viewerTz
-                  ) || formatDateShort(invite.exchangeDate)}
+                  {(mounted &&
+                    convertHostMomentToViewerZone(
+                      invite.exchangeDate,
+                      invite.exchangeTime,
+                      invite.hostTimezone,
+                      viewerTz
+                    )) ||
+                    formatDateShort(invite.exchangeDate)}
                 </p>
               </div>
             </div>
@@ -313,18 +347,28 @@ export function GroupInviteClient({ joinCode }: { joinCode: string }) {
                 </div>
               )}
 
-              {(needsPin || pin) && (
+              {(needsPin || pin || invite.status === "draft") && (
                 <div>
                   <label className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ink-muted">
                     <Lock className="h-3.5 w-3.5 text-accent" />
-                    Personal PIN
+                    {settingNewPin
+                      ? "Set a quick 4-digit PIN (locks your match)"
+                      : invite.status === "draft" && !needsPin
+                        ? "Quick 4-digit PIN (optional protection)"
+                        : "Personal PIN"}
                   </label>
                   <input
                     type="password"
                     inputMode="numeric"
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
-                    placeholder="Enter your 4+ digit PIN"
+                    placeholder={
+                      settingNewPin
+                        ? "Choose 4+ digits to lock & open your portal"
+                        : invite.status === "draft" && !needsPin
+                          ? "4+ digits so only you can reopen later"
+                          : "Enter your 4+ digit PIN"
+                    }
                     className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
                   />
                 </div>

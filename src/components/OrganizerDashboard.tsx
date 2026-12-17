@@ -39,6 +39,11 @@ import { Modal } from "./ui/Modal";
 import { OriginMenu } from "./ui/OriginMenu";
 import { OrganizerSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
+import {
+  formatTime12Short,
+  SmoothDatePicker,
+  SmoothDateTimePicker,
+} from "./ui/SmoothDateTimePicker";
 import { SquashToggle } from "./ui/SquashToggle";
 import {
   FloatingBottomPill,
@@ -51,11 +56,23 @@ import { WinterVillageFooter } from "./ui/WinterVillageFooter";
 type TabId = "participants" | "rules" | "privacy";
 const TAB_ORDER: TabId[] = ["participants", "rules", "privacy"];
 
-export function OrganizerDashboard({ organizerCode }: { organizerCode: string }) {
+export function OrganizerDashboard({
+  organizerCode,
+  initialExchange,
+  initialNotFound = false,
+}: {
+  organizerCode: string;
+  initialExchange?: OrganizerExchangeView | null;
+  initialNotFound?: boolean;
+}) {
   const router = useRouter();
-  const [exchange, setExchange] = useState<OrganizerExchangeView | null>(null);
+  const [exchange, setExchange] = useState<OrganizerExchangeView | null>(
+    initialExchange ?? null
+  );
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    initialNotFound ? "Exchange not found." : null
+  );
   const [activeTab, setActiveTab] = useState<TabId>("participants");
   const [scrolled, setScrolled] = useState(false);
 
@@ -91,6 +108,10 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
   const [confettiTick, setConfettiTick] = useState(0);
   const [showDrawCeremony, setShowDrawCeremony] = useState(false);
   const [fallbackPinInput, setFallbackPinInput] = useState("");
+  const [editingSchedule, setEditingSchedule] = useState(false);
+  const [draftShipDate, setDraftShipDate] = useState("");
+  const [draftCallDate, setDraftCallDate] = useState("");
+  const [draftCallTime, setDraftCallTime] = useState("20:00");
   const [repairBanner, setRepairBanner] = useState<{
     changedCount: number;
     unchangedCount: number;
@@ -119,9 +140,12 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
   );
 
   const loadExchange = useCallback(async () => {
+    const ctrl = new AbortController();
+    const timeoutId = setTimeout(() => ctrl.abort(), 5000);
     try {
       const res = await fetch(`/api/exchanges/${organizerCode}`, {
         cache: "no-store",
+        signal: ctrl.signal,
       });
       const data = await res.json();
       if (!res.ok) {
@@ -141,13 +165,28 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
     } catch {
       setError("Network error loading exchange.");
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, [organizerCode]);
 
   useEffect(() => {
+    if (initialExchange !== undefined || initialNotFound) {
+      if (initialExchange) {
+        saveRecentExchange({
+          id: initialExchange.id,
+          title: initialExchange.title,
+          joinCode: initialExchange.joinCode,
+          role: "organizer",
+          path: `/e/${initialExchange.organizerCode}`,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      const timer = setTimeout(() => setLoading(false), 220);
+      return () => clearTimeout(timer);
+    }
     void loadExchange();
-  }, [loadExchange]);
+  }, [initialExchange, initialNotFound, loadExchange]);
 
   // Auto-sync participant reveal/wishlist badges when organizer returns to this tab
   useEffect(() => {
@@ -293,6 +332,28 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
     });
     const data = await res.json();
     if (res.ok) setExchange(data);
+  }
+
+  async function handleSaveSchedule(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch(`/api/exchanges/${organizerCode}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shippingDeadline: draftShipDate,
+        exchangeDate: draftCallDate,
+        exchangeTime: draftCallTime,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setExchange(data);
+      setEditingSchedule(false);
+      setToast("Updated shipping & call schedule");
+      setTimeout(() => setToast(null), 2200);
+    } else {
+      setError(data.error || "Could not update schedule.");
+    }
   }
 
   async function handleRunDraw() {
@@ -566,14 +627,29 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
             </div>
 
             <div className="py-3 sm:px-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
-                Budget &amp; Call Time
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                  Budget &amp; Call Time
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftShipDate(exchange.shippingDeadline || "2026-12-15");
+                    setDraftCallDate(exchange.exchangeDate || "2026-12-25");
+                    setDraftCallTime(exchange.exchangeTime || "20:00");
+                    setEditingSchedule((v) => !v);
+                  }}
+                  className="font-mono text-[10px] font-medium text-accent hover:underline"
+                >
+                  {editingSchedule ? "Close" : "Edit dates"}
+                </button>
+              </div>
               <p className="mt-0.5 font-mono text-sm font-medium text-ink">
                 {formatBudget(exchange.budgetAmount, exchange.currency)} ·{" "}
                 {formatDateShort(exchange.exchangeDate)}{" "}
                 <span className="text-xs text-ink-muted">
-                  ({exchange.exchangeTime} {getTimezoneOption(exchange.hostTimezone).shortLabel.split(" ")[0]})
+                  ({formatTime12Short(exchange.exchangeTime || "20:00")}{" "}
+                  {getTimezoneOption(exchange.hostTimezone).shortLabel.split(" ")[0]})
                 </span>
               </p>
             </div>
@@ -596,6 +672,44 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
               </p>
             </div>
           </div>
+
+          {editingSchedule && (
+            <form
+              onSubmit={handleSaveSchedule}
+              className="mt-3 flex flex-wrap items-end justify-between gap-4 rounded-xl border border-black/15 bg-white p-4"
+            >
+              <div className="flex flex-wrap items-end gap-4">
+                <div>
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    Ship By Date
+                  </label>
+                  <SmoothDatePicker
+                    value={draftShipDate}
+                    onChange={setDraftShipDate}
+                    ariaLabel="Update shipping deadline"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    Gift Open Date &amp; Time
+                  </label>
+                  <SmoothDateTimePicker
+                    dateValue={draftCallDate}
+                    timeValue={draftCallTime}
+                    onDateChange={setDraftCallDate}
+                    onTimeChange={setDraftCallTime}
+                    ariaLabel="Update gift open date and time"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="min-h-[40px] rounded-full bg-accent px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+              >
+                Save dates
+              </button>
+            </form>
+          )}
         </section>
         {toast && (
           <div className="animate-mask-wipe rounded-xl border border-accent/25 bg-accent-soft/80 px-4 py-2.5 text-xs font-medium text-accent">
@@ -799,10 +913,16 @@ export function OrganizerDashboard({ organizerCode }: { organizerCode: string })
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
                         <span>
                           {p.city ? `${p.city} · ` : ""}
-                          {getTimezoneOption(p.timezone).shortLabel} ·{" "}
-                          <span className="font-mono text-ink">
-                            {formatLocalTimeForZone(p.timezone)}
-                          </span>
+                          {getTimezoneOption(p.timezone).shortLabel}
+                          {origin && (
+                            <>
+                              {" "}
+                              ·{" "}
+                              <span className="font-mono text-ink">
+                                {formatLocalTimeForZone(p.timezone)}
+                              </span>
+                            </>
+                          )}
                         </span>
                         <span className="font-mono text-[11px]">
                           {p.wishlistCount} wishlist

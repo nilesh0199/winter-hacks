@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/jwt";
-import { generateId, generateToken, verifyPin } from "@/lib/crypto/seal";
+import { generateId, generateToken, hashPin, verifyPin } from "@/lib/crypto/seal";
 import { storage } from "@/lib/storage/fileStore";
 
 function normalizeJoinCode(raw: string): string {
@@ -124,6 +124,38 @@ export async function POST(
             { status: 401 }
           );
         }
+      } else if (exchange.status === "drawn") {
+        // Post-draw protection: require setting a quick 4-digit PIN when opening an unlocked slot via /join/
+        const pin = (body.pin ?? "").trim();
+        if (!pin) {
+          return NextResponse.json(
+            {
+              setPinRequired: true,
+              error:
+                "This draw is sealed. Set a quick 4-digit PIN to lock and open your private portal.",
+            },
+            { status: 401 }
+          );
+        }
+        if (pin.length < 4) {
+          return NextResponse.json(
+            {
+              setPinRequired: true,
+              error: "Please choose a PIN with at least 4 digits.",
+            },
+            { status: 400 }
+          );
+        }
+
+        const now = new Date().toISOString();
+        await storage.updateExchange(exchange.id, (curr) => ({
+          ...curr,
+          participants: curr.participants.map((p) =>
+            p.id === existing.id && !p.pinHash
+              ? { ...p, pinHash: hashPin(pin, existing.id), updatedAt: now }
+              : p
+          ),
+        }));
       }
 
       return NextResponse.json({
@@ -146,13 +178,16 @@ export async function POST(
 
     const now = new Date().toISOString();
     const revealToken = generateToken(16);
+    const partId = generateId("part");
+    const rawJoinPin = (body.pin ?? "").trim();
     const newParticipant = {
-      id: generateId("part"),
+      id: partId,
       name,
       city: (body.city ?? "").trim() || undefined,
       timezone: (body.timezone ?? "Asia/Kolkata").trim() || "Asia/Kolkata",
       status: "active" as const,
       revealToken,
+      pinHash: rawJoinPin.length >= 4 ? hashPin(rawJoinPin, partId) : undefined,
       hasRevealed: false,
       assignmentVersion: 0,
       wishlist: [],

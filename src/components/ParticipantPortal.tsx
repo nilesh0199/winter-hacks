@@ -171,6 +171,8 @@ export function ParticipantPortal({ token }: { token: string }) {
 
   const loadPortal = useCallback(
     async (pinToUse?: string) => {
+      const ctrl = new AbortController();
+      const timeoutId = setTimeout(() => ctrl.abort(), 5000);
       try {
         const headers: Record<string, string> = {};
         if (pinToUse) headers["x-participant-pin"] = pinToUse;
@@ -178,6 +180,7 @@ export function ParticipantPortal({ token }: { token: string }) {
         const res = await fetch(`/api/reveal/${token}`, {
           headers,
           cache: "no-store",
+          signal: ctrl.signal,
         });
         const json = await res.json();
 
@@ -199,6 +202,11 @@ export function ParticipantPortal({ token }: { token: string }) {
           setAccountGate(null);
           setPinRequired(true);
           if (pinToUse) {
+            try {
+              sessionStorage.removeItem(`sss_pin_${token}`);
+            } catch {
+              // Ignore
+            }
             setError("Incorrect PIN — try again or ask your organizer to reset your PIN.");
           }
           setPinMeta({
@@ -247,6 +255,7 @@ export function ParticipantPortal({ token }: { token: string }) {
       } catch {
         setError("Network error loading portal.");
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     },
@@ -254,8 +263,18 @@ export function ParticipantPortal({ token }: { token: string }) {
   );
 
   useEffect(() => {
+    let savedPin = "";
+    try {
+      savedPin = sessionStorage.getItem(`sss_pin_${token}`) || "";
+    } catch {
+      savedPin = "";
+    }
+    if (savedPin && !activePin) {
+      setActivePin(savedPin);
+      return;
+    }
     void loadPortal(activePin || undefined);
-  }, [loadPortal, activePin]);
+  }, [loadPortal, activePin, token]);
 
   useEffect(() => {
     try {

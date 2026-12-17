@@ -42,12 +42,20 @@ export function AccountHub() {
 
   const loadAccount = useCallback(async () => {
     setLoading(true);
+    const ctrl = new AbortController();
+    const timeoutId = setTimeout(() => ctrl.abort(), 5000);
     try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const res = await fetch("/api/auth/me", {
+        cache: "no-store",
+        signal: ctrl.signal,
+      });
       if (res.ok) {
         setData(await res.json());
       }
+    } catch {
+      // Stop loading cleanly even on timeout or network failure
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }, []);

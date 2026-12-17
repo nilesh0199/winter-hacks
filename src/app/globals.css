@@ -98,7 +98,7 @@ html.dark .bg-editorial-grid {
     rgba(255, 255, 255, 0.78) 48%,
     rgba(255, 255, 255, 0) 100%
   );
-  animation: shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: shimmer 0.95s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Smooth fade handoff when real content replaces skeleton */
@@ -551,4 +551,13 @@ html.dark select {
 html.dark select option {
   background-color: #13221b;
   color: #f4f1ea;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
