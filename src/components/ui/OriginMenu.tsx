@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 
 export interface OriginMenuAction {
@@ -62,35 +63,42 @@ export function OriginMenu({
         <span>Actions</span>
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          className="animate-origin-menu absolute right-0 top-11 z-40 w-60 origin-top-right rounded-2xl border border-black/10 bg-white p-1.5 shadow-pill"
-        >
-          {actions.map((action, idx) => (
-            <button
-              key={idx}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                action.onSelect();
-              }}
-              className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-subtle"
-            >
-              <span className="mt-0.5 text-accent">{action.icon}</span>
-              <div>
-                <p className="text-xs font-medium text-ink">{action.label}</p>
-                {action.description && (
-                  <p className="text-[11px] text-ink-muted">
-                    {action.description}
-                  </p>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="origin-menu-popover"
+            role="menu"
+            initial={{ opacity: 0, scale: 0.94, y: -4, filter: "blur(4px)" }}
+            animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.94, y: -4, filter: "blur(4px)" }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute right-0 top-11 z-40 w-60 origin-top-right rounded-2xl border border-black/10 bg-white p-1.5 shadow-pill"
+          >
+            {actions.map((action, idx) => (
+              <button
+                key={idx}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  action.onSelect();
+                }}
+                className="flex w-full items-start gap-2.5 rounded-xl px-3 py-2 text-left transition-colors hover:bg-surface-subtle"
+              >
+                <span className="mt-0.5 text-accent">{action.icon}</span>
+                <div>
+                  <p className="text-xs font-medium text-ink">{action.label}</p>
+                  {action.description && (
+                    <p className="text-[11px] text-ink-muted">
+                      {action.description}
+                    </p>
+                  )}
+                </div>
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

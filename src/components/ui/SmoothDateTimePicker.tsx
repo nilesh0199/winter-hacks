@@ -22,6 +22,7 @@ import {
 } from "date-fns";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { useBodyScrollLock } from "@/lib/scrollLock";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"] as const;
 const MONTHS = [
@@ -228,6 +229,7 @@ export function SmoothDateTimePicker({
   }, [viewMonth]);
 
   const isOpen = activePanel !== null;
+  useBodyScrollLock(isOpen);
   const activeSlots = slotWindow === "evening" ? EVENING_SLOTS : DAY_SLOTS;
 
   function toggleDatePanel() {
@@ -253,31 +255,37 @@ export function SmoothDateTimePicker({
             isOpen && includeTime ? "gap-1.5" : "gap-0"
           }`}
         >
-          {/* Date Pill */}
+          {/* Date Button */}
           <motion.button
             layout
             type="button"
             aria-expanded={activePanel === "date"}
             onClick={toggleDatePanel}
-            className={`inline-flex h-[40px] items-center gap-2 border px-3.5 text-xs font-medium tracking-tight text-[#F5F5F4] transition-colors ${
+            className={`inline-flex h-[40px] items-center gap-2 border px-3.5 text-xs font-medium tracking-tight transition-colors ${
               includeTime
                 ? isOpen
-                  ? "rounded-full"
-                  : "rounded-l-full border-r-white/10"
-                : "rounded-full"
+                  ? "rounded-xl"
+                  : "rounded-l-xl border-r-black/10 dark:border-r-white/15"
+                : "rounded-xl"
             } ${
               activePanel === "date"
-                ? "border-white/25 bg-[#202422] shadow-sm"
-                : "border-white/12 bg-[#141716] hover:bg-[#1C201E]"
+                ? "border-accent/60 bg-accent-soft/55 text-accent shadow-sm dark:border-[#6EE7B7]/45 dark:bg-[#1A3327] dark:text-[#6EE7B7]"
+                : "border-black/15 bg-surface-card text-ink hover:border-black/25 hover:bg-surface-subtle/60 dark:border-white/15 dark:bg-[#13221B] dark:text-[#F4F1EA] dark:hover:border-white/25 dark:hover:bg-[#1A2D24]"
             }`}
           >
-            <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-[#FB923C]" />
+            <CalendarIcon
+              className={`h-3.5 w-3.5 shrink-0 ${
+                activePanel === "date"
+                  ? "text-accent dark:text-[#6EE7B7]"
+                  : "text-accent dark:text-[#6EE7B7]"
+              }`}
+            />
             <span className="whitespace-nowrap">
               {format(selectedDate, "EEE, d MMM")}
             </span>
           </motion.button>
 
-          {/* Animated connector dot when joined pill splits */}
+          {/* Animated connector dot when joined control splits */}
           <AnimatePresence>
             {isOpen && includeTime && (
               <motion.span
@@ -286,27 +294,33 @@ export function SmoothDateTimePicker({
                 animate={{ scale: 1, opacity: 1, width: 6 }}
                 exit={{ scale: 0, opacity: 0, width: 0 }}
                 transition={{ duration: 0.16 }}
-                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#2E3431]"
+                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent/45 dark:bg-[#6EE7B7]/45"
               />
             )}
           </AnimatePresence>
 
-          {/* Time Pill */}
+          {/* Time Button */}
           {includeTime && (
             <motion.button
               layout
               type="button"
               aria-expanded={activePanel === "time"}
               onClick={toggleTimePanel}
-              className={`inline-flex h-[40px] items-center gap-2 border px-3.5 text-xs font-medium tracking-tight text-[#F5F5F4] transition-colors ${
-                isOpen ? "rounded-full" : "rounded-r-full border-l-0"
+              className={`inline-flex h-[40px] items-center gap-2 border px-3.5 text-xs font-medium tracking-tight transition-colors ${
+                isOpen ? "rounded-xl" : "rounded-r-xl border-l-0"
               } ${
                 activePanel === "time"
-                  ? "border-white/25 bg-[#202422] shadow-sm"
-                  : "border-white/12 bg-[#141716] hover:bg-[#1C201E]"
+                  ? "border-accent/60 bg-accent-soft/55 text-accent shadow-sm dark:border-[#6EE7B7]/45 dark:bg-[#1A3327] dark:text-[#6EE7B7]"
+                  : "border-black/15 bg-surface-card text-ink hover:border-black/25 hover:bg-surface-subtle/60 dark:border-white/15 dark:bg-[#13221B] dark:text-[#F4F1EA] dark:hover:border-white/25 dark:hover:bg-[#1A2D24]"
               }`}
             >
-              <Clock className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+              <Clock
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  activePanel === "time"
+                    ? "text-accent dark:text-[#6EE7B7]"
+                    : "text-ink-muted dark:text-[#B8C1BB]"
+                }`}
+              />
               <span className="whitespace-nowrap font-mono">
                 {formatTime12Short(timeValue)}
               </span>
@@ -323,14 +337,15 @@ export function SmoothDateTimePicker({
                 ref={popoverRef}
                 role="dialog"
                 aria-label={ariaLabel}
-                initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1, left: coords.left }}
-                exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                initial={{ opacity: 0, y: 6, scale: 0.96, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, scale: 1, left: coords.left, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: 6, scale: 0.96, filter: "blur(4px)" }}
                 transition={{
                   type: "spring",
                   stiffness: 420,
                   damping: 32,
-                  opacity: { duration: 0.15 },
+                  opacity: { duration: 0.18 },
+                  filter: { duration: 0.18 },
                 }}
                 style={{
                   position: "fixed",
@@ -338,7 +353,7 @@ export function SmoothDateTimePicker({
                   width: coords.width,
                   zIndex: 70,
                 }}
-                className="overflow-hidden rounded-2xl border border-white/12 bg-[#161918] p-4 text-[#F5F5F4] shadow-2xl select-none"
+                className="overflow-hidden rounded-2xl border border-black/15 bg-surface-card p-4 text-ink shadow-pill select-none dark:border-white/15 dark:bg-[#13221B] dark:text-[#F4F1EA] dark:shadow-2xl"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {activePanel === "date" ? (
@@ -358,12 +373,12 @@ export function SmoothDateTimePicker({
                               prev === "days" ? "months" : "days"
                             )
                           }
-                          className="rounded-lg px-1.5 py-1 text-left text-sm font-semibold tracking-tight text-white transition-colors hover:bg-white/10"
+                          className="rounded-lg px-1.5 py-1 text-left text-sm font-semibold tracking-tight text-ink transition-colors hover:bg-surface-subtle dark:text-white dark:hover:bg-white/10"
                         >
                           {dateSubView === "days" ? (
                             <>
                               {format(viewMonth, "MMMM")}{" "}
-                              <span className="font-normal text-white/55">
+                              <span className="font-normal text-ink-muted dark:text-white/55">
                                 {format(viewMonth, "yyyy")}
                               </span>
                             </>
@@ -387,7 +402,7 @@ export function SmoothDateTimePicker({
                                   : setYear(m, m.getFullYear() - 1)
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -405,7 +420,7 @@ export function SmoothDateTimePicker({
                                   : setYear(m, m.getFullYear() + 1)
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -414,7 +429,7 @@ export function SmoothDateTimePicker({
 
                       {dateSubView === "days" ? (
                         <div>
-                          <div className="mb-1.5 grid grid-cols-7 text-center font-mono text-[10px] font-medium text-white/40">
+                          <div className="mb-1.5 grid grid-cols-7 text-center font-mono text-[10px] font-medium text-ink-subtle dark:text-white/40">
                             {WEEKDAYS.map((d, i) => (
                               <span key={`${d}-${i}`}>{d}</span>
                             ))}
@@ -438,17 +453,21 @@ export function SmoothDateTimePicker({
                                   }}
                                   className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-lg text-xs font-medium transition-all active:scale-95 ${
                                     active
-                                      ? "bg-[#2C312F] font-semibold text-white ring-1 ring-white/25"
+                                      ? "bg-accent font-semibold text-white ring-1 ring-accent dark:bg-[#1F4A35] dark:text-[#F4F1EA] dark:ring-[#6EE7B7]/40"
                                       : outside
-                                        ? "text-white/25 hover:bg-white/5 hover:text-white/55"
-                                        : "text-white/85 hover:bg-white/10 hover:text-white"
+                                        ? "text-ink-subtle/45 hover:bg-surface-subtle hover:text-ink dark:text-white/25 dark:hover:bg-white/5 dark:hover:text-white/55"
+                                        : "text-ink hover:bg-surface-subtle dark:text-white/85 dark:hover:bg-white/10 dark:hover:text-white"
                                   }`}
                                 >
                                   {format(day, "d")}
                                   {today && (
                                     <span
                                       aria-hidden="true"
-                                      className="absolute bottom-1 h-1 w-1 rounded-full bg-white"
+                                      className={`absolute bottom-1 h-1 w-1 rounded-full ${
+                                        active
+                                          ? "bg-white dark:bg-[#6EE7B7]"
+                                          : "bg-accent dark:bg-[#6EE7B7]"
+                                      }`}
                                     />
                                   )}
                                 </button>
@@ -470,8 +489,8 @@ export function SmoothDateTimePicker({
                                 }}
                                 className={`h-11 rounded-xl text-xs font-medium transition-all active:scale-95 ${
                                   active
-                                    ? "bg-[#2C312F] font-semibold text-white ring-1 ring-white/25"
-                                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                                    ? "bg-accent font-semibold text-white ring-1 ring-accent dark:bg-[#1F4A35] dark:text-[#F4F1EA] dark:ring-[#6EE7B7]/40"
+                                    : "text-ink hover:bg-surface-subtle dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
                                 }`}
                               >
                                 {mLabel}
@@ -497,10 +516,10 @@ export function SmoothDateTimePicker({
                             setDateSubView("days");
                             setActivePanel("date");
                           }}
-                          className="truncate rounded-lg px-1.5 py-1 text-left text-sm font-semibold tracking-tight text-white transition-colors hover:bg-white/10"
+                          className="truncate rounded-lg px-1.5 py-1 text-left text-sm font-semibold tracking-tight text-ink transition-colors hover:bg-surface-subtle dark:text-white dark:hover:bg-white/10"
                         >
                           {format(selectedDate, "EEEE")}{" "}
-                          <span className="font-normal text-white/55">
+                          <span className="font-normal text-ink-muted dark:text-white/55">
                             {format(selectedDate, "d MMMM")}
                           </span>
                         </button>
@@ -514,7 +533,7 @@ export function SmoothDateTimePicker({
                                 format(addDays(selectedDate, -1), "yyyy-MM-dd")
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <ChevronLeft className="h-4 w-4" />
                           </button>
@@ -526,7 +545,7 @@ export function SmoothDateTimePicker({
                                 format(addDays(selectedDate, 1), "yyyy-MM-dd")
                               )
                             }
-                            className="flex h-7 w-7 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <ChevronRight className="h-4 w-4" />
                           </button>
@@ -547,8 +566,8 @@ export function SmoothDateTimePicker({
                               }}
                               className={`h-8 rounded-lg font-mono text-[11px] font-medium transition-all active:scale-95 ${
                                 active
-                                  ? "bg-[#2C312F] font-semibold text-white ring-1 ring-white/25"
-                                  : "text-white/75 hover:bg-white/10 hover:text-white"
+                                  ? "bg-accent font-semibold text-white ring-1 ring-accent dark:bg-[#1F4A35] dark:text-[#F4F1EA] dark:ring-[#6EE7B7]/40"
+                                  : "text-ink hover:bg-surface-subtle dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
                               }`}
                             >
                               {slot.label}
@@ -558,15 +577,15 @@ export function SmoothDateTimePicker({
                       </div>
 
                       {/* Morning / Evening Window Switch */}
-                      <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
-                        <div className="inline-flex rounded-lg bg-[#1F2321] p-0.5 font-mono text-[10px]">
+                      <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5 dark:border-white/10">
+                        <div className="inline-flex rounded-lg bg-surface-subtle p-0.5 font-mono text-[10px] dark:bg-[#1A2D24]">
                           <button
                             type="button"
                             onClick={() => setSlotWindow("day")}
                             className={`rounded-md px-2 py-1 transition-colors ${
                               slotWindow === "day"
-                                ? "bg-[#2E3431] font-semibold text-white"
-                                : "text-white/55 hover:text-white"
+                                ? "bg-surface-card font-semibold text-ink shadow-sm dark:bg-[#244435] dark:text-white dark:shadow-none"
+                                : "text-ink-muted hover:text-ink dark:text-white/55 dark:hover:text-white"
                             }`}
                           >
                             Day (9–5:30)
@@ -576,8 +595,8 @@ export function SmoothDateTimePicker({
                             onClick={() => setSlotWindow("evening")}
                             className={`rounded-md px-2 py-1 transition-colors ${
                               slotWindow === "evening"
-                                ? "bg-[#2E3431] font-semibold text-white"
-                                : "text-white/55 hover:text-white"
+                                ? "bg-surface-card font-semibold text-ink shadow-sm dark:bg-[#244435] dark:text-white dark:shadow-none"
+                                : "text-ink-muted hover:text-ink dark:text-white/55 dark:hover:text-white"
                             }`}
                           >
                             Evening (3–11:30)
@@ -586,7 +605,7 @@ export function SmoothDateTimePicker({
                         <button
                           type="button"
                           onClick={() => setActivePanel(null)}
-                          className="font-mono text-[11px] text-white/60 hover:text-white"
+                          className="font-mono text-[11px] text-ink-muted hover:text-ink dark:text-white/60 dark:hover:text-white"
                         >
                           Close
                         </button>

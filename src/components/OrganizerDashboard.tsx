@@ -704,7 +704,7 @@ export function OrganizerDashboard({
               </div>
               <button
                 type="submit"
-                className="min-h-[40px] rounded-full bg-accent px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+                className="min-h-[40px] rounded-xl bg-accent px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
               >
                 Save dates
               </button>
