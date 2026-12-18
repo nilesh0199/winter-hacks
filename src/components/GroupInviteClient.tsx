@@ -282,12 +282,17 @@ export function GroupInviteClient({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 text-xs text-ink-muted">
-              <Users className="h-3.5 w-3.5 text-accent" />
-              <span>
-                {invite.activeCount}{" "}
-                {invite.activeCount === 1 ? "person" : "people"} in this
-                exchange
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+              <span className="inline-flex items-center gap-2">
+                <Users className="h-3.5 w-3.5 text-accent" />
+                <span>
+                  {invite.activeCount}{" "}
+                  {invite.activeCount === 1 ? "person" : "people"} in this
+                  exchange
+                </span>
+              </span>
+              <span className="font-mono text-[11px] text-accent">
+                1. Name → 2. Quick PIN → 3. Sealed match
               </span>
             </div>
 

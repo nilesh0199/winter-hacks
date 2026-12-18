@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Clock,
+  EyeOff,
   Gift,
   HeartHandshake,
   Lock,
@@ -795,21 +796,22 @@ export function ParticipantPortal({ token }: { token: string }) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.15fr_0.95fr]">
-                <div className="rounded-lg border border-black/15 bg-white p-6 ring-1 ring-inset ring-black/[0.05] sm:p-7">
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.08fr_1fr]">
+                <div className="space-y-5">
+                <div className="rounded-xl border border-black/15 bg-white p-6 ring-1 ring-inset ring-black/[0.05] sm:p-7">
                   <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-5">
                     <div>
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
                         Secret Santa Dispatch · No. 0{data.match.assignmentVersion}
                       </p>
                       <h2 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
                         {data.match.name}
                       </h2>
-                      <p className="mt-1.5 font-serif text-[15px] italic text-ink-muted">
+                      <p className="mt-2 font-serif text-base italic text-ink-muted sm:text-lg">
                         {data.match.city || "Remote"} ·{" "}
                         {getTimezoneOption(data.match.timezone).shortLabel}
                       </p>
-                      <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                      <p className="mt-1 font-mono text-xs text-ink-muted sm:text-sm">
                         {formatLocalTimeForZone(data.match.timezone)} ·{" "}
                         {formatOffsetDelta(
                           timezone || data.self.timezone,
@@ -823,29 +825,29 @@ export function ParticipantPortal({ token }: { token: string }) {
                   </div>
 
                   {data.match.preferences && (
-                    <div className="border-b border-black/10 py-4 text-xs">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                    <div className="border-b border-black/10 py-4">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                         Sizes, Hobbies &amp; Restrictions
                       </p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-ink">
+                      <p className="mt-1.5 text-sm leading-relaxed text-ink sm:text-base">
                         {data.match.preferences}
                       </p>
                     </div>
                   )}
 
                   <div className="border-b border-black/10 py-4">
-                    <h3 className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                    <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                       Private Wishlist ({data.match.wishlist.length})
                     </h3>
                     {data.match.wishlist.length === 0 ? (
-                      <p className="mt-2 text-xs text-ink-subtle">
+                      <p className="mt-2 text-sm text-ink-subtle sm:text-base">
                         No wishlist items yet — ask them anonymously in Gift
                         Chat.
                       </p>
                     ) : (
                       <ul className="mt-2.5 divide-y divide-black/5">
                         {data.match.wishlist.map((item) => (
-                          <li key={item.id} className="py-2.5 text-sm">
+                          <li key={item.id} className="py-2.5 text-sm sm:text-base">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="font-medium text-ink">
                                 {item.title}
@@ -868,7 +870,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                               </div>
                             </div>
                             {item.notes && (
-                              <p className="mt-1 text-xs text-ink-muted">
+                              <p className="mt-1 text-xs text-ink-muted sm:text-sm">
                                 {item.notes}
                               </p>
                             )}
@@ -878,29 +880,110 @@ export function ParticipantPortal({ token }: { token: string }) {
                     )}
                   </div>
 
-                  <div className="pt-4 text-xs">
-                    <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-subtle">
+                  <div className="pt-4">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                       Private Delivery Address
                     </p>
                     {data.match.deliveryAddress ? (
-                      <p className="mt-1.5 whitespace-pre-line text-sm text-ink">
+                      <p className="mt-1.5 whitespace-pre-line text-sm text-ink sm:text-base">
                         {data.match.deliveryAddress}
                       </p>
                     ) : (
-                      <p className="mt-1.5 text-ink-subtle">
+                      <p className="mt-1.5 text-sm text-ink-subtle sm:text-base">
                         Not added yet. You can ask anonymously in Gift Chat.
                       </p>
                     )}
                     {data.match.deliveryNotes && (
-                      <p className="mt-1.5 text-ink-muted">
+                      <p className="mt-1.5 text-xs text-ink-muted sm:text-sm">
                         Note: {data.match.deliveryNotes}
                       </p>
                     )}
                   </div>
+
+                  {/* Quick Gifter Actions & Screen Privacy */}
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-black/10 pt-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChatChannel("toRecipient");
+                          switchTab("chat");
+                        }}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" />
+                        <span>Message {data.match.name} anonymously</span>
+                      </button>
+                      {shortlistedIds.length > 0 && (
+                        <span className="inline-flex items-center rounded-lg border border-accent/25 bg-accent-soft/50 px-2.5 py-1 font-mono text-[11px] font-medium text-accent">
+                          {shortlistedIds.length} saved{" "}
+                          {shortlistedIds.length === 1 ? "idea" : "ideas"}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setRevealedLocally(false)}
+                      title="Hide dispatch back inside your sealed envelope"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-black/25 hover:text-ink"
+                    >
+                      <EyeOff className="h-3.5 w-3.5" />
+                      <span>Hide dispatch</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Gifter Checklist & Reminders (keeps left/right columns naturally balanced) */}
+                <div className="rounded-xl border border-black/15 bg-white p-5 sm:px-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                      Gifter Prep Checklist
+                    </p>
+                    <span className="font-mono text-xs text-ink-muted">
+                      Budget{" "}
+                      {formatBudget(
+                        data.exchange.budgetAmount,
+                        data.exchange.currency
+                      )}
+                    </span>
+                  </div>
+                  <ul className="mt-3 divide-y divide-black/10 text-sm text-ink-muted">
+                    <li className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        1. Check size, allergy, or city tips with{" "}
+                        <strong className="font-medium text-ink">
+                          {data.match.name}
+                        </strong>
+                      </span>
+                      <span className="font-mono text-xs text-accent">
+                        Anonymous chat
+                      </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        2. Sanity-check your gift pick before purchasing
+                      </span>
+                      <span className="font-mono text-xs text-ink-subtle">
+                        {shortlistedIds.length > 0
+                          ? `${shortlistedIds.length} shortlisted`
+                          : "Zero-Waste AI"}
+                      </span>
+                    </li>
+                    <li className="flex items-center justify-between gap-3 py-2">
+                      <span>
+                        3. Keep your own match secret until Gift Open
+                      </span>
+                      <span className="font-mono text-xs text-ink-subtle">
+                        {formatDateShort(data.exchange.exchangeDate)}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
                 </div>
 
                 {/* Private Zero-Waste AI Gift Fit Check */}
-                <div className="rounded-lg border border-black/15 bg-white p-6">
+                <div className="rounded-xl border border-black/15 bg-white p-6">
                   <div>
                     <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
                       Zero-Waste Gift Fit Check
@@ -983,7 +1066,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                         ))}
                       </div>
                     </div>
-                  ) : giftFitReport && (
+                  ) : giftFitReport ? (
                     <div className="animate-mask-wipe mt-5 space-y-4 border-t border-black/10 pt-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-3">
                         <div>
@@ -1075,6 +1158,26 @@ export function ParticipantPortal({ token }: { token: string }) {
                           </div>
                         )}
                     </div>
+                  ) : (
+                    <div className="mt-5 border-t border-black/10 pt-4">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                        What this fit check verifies
+                      </p>
+                      <ul className="mt-2.5 divide-y divide-black/10 text-sm text-ink-muted">
+                        <li className="py-2">
+                          Scores wishlist alignment, practical daily utility, and clutter risk
+                        </li>
+                        <li className="py-2">
+                          Checks delivery climate &amp; travel practicality for{" "}
+                          <strong className="font-medium text-ink">
+                            {data.match.city || "your recipient"}
+                          </strong>
+                        </li>
+                        <li className="py-2">
+                          Secretly suggests tailored backup ideas when a pick looks risky
+                        </li>
+                      </ul>
+                    </div>
                   )}
                 </div>
                 </div>
@@ -1085,8 +1188,8 @@ export function ParticipantPortal({ token }: { token: string }) {
 
         {/* TAB 2: MY WISHLIST & DELIVERY INFO */}
         {activeTab === "wishlist" && (
-          <section className="space-y-4">
-            <div className="rounded-lg border border-black/15 bg-white p-5">
+          <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-black/15 bg-white p-5 sm:p-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-xl font-medium text-ink">
                   My Wishlist
@@ -1098,8 +1201,28 @@ export function ParticipantPortal({ token }: { token: string }) {
                 )}
               </div>
               <p className="mt-0.5 text-xs text-ink-muted">
-                Visible only to whoever drew you.
+                Visible only to whoever drew you. Tap a quick idea or add your
+                own.
               </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                {[
+                  "Specialty coffee beans",
+                  "Cozy throw blanket",
+                  "Good sci-fi book",
+                  "Artisanal chocolates",
+                  "Desk plant",
+                ].map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    onClick={() => setNewWishTitle(idea)}
+                    className="rounded-lg border border-black/10 bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-muted transition-colors hover:border-accent/40 hover:text-accent"
+                  >
+                    + {idea}
+                  </button>
+                ))}
+              </div>
 
               <form onSubmit={handleAddWishItem} className="mt-4 space-y-2">
                 <input
@@ -1162,7 +1285,7 @@ export function ParticipantPortal({ token }: { token: string }) {
               </div>
             </div>
 
-            <div className="rounded-lg border border-black/15 bg-white p-5">
+            <div className="rounded-xl border border-black/15 bg-white p-5 sm:p-6">
               <h3 className="font-serif text-xl font-medium text-ink">
                 Shipping, Timezone &amp; Personal PIN
               </h3>
@@ -1232,7 +1355,7 @@ export function ParticipantPortal({ token }: { token: string }) {
 
         {/* TAB 3: ANONYMOUS GIFT CHAT */}
         {activeTab === "chat" && (
-          <section className="rounded-lg border border-black/15 bg-white p-5">
+          <section className="rounded-xl border border-black/15 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
               <div>
                 <h2 className="font-serif text-xl font-medium text-ink">
@@ -1312,7 +1435,33 @@ export function ParticipantPortal({ token }: { token: string }) {
                   )}
                 </div>
 
-                <form onSubmit={handleSendChat} className="mt-4 flex gap-2">
+                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                    Icebreakers:
+                  </span>
+                  {(chatChannel === "toRecipient"
+                    ? [
+                        "Any snacks, flavors, or allergies I should know?",
+                        "What colors or desk gear do you love?",
+                        "Keeping your gift a surprise — any size hint?",
+                      ]
+                    : [
+                        "Hello Secret Santa! Ask me anything here",
+                        "Surprise me within the budget!",
+                      ]
+                  ).map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => setChatInput(prompt)}
+                      className="rounded-lg border border-black/10 bg-surface px-2.5 py-1 text-[11px] text-ink-muted transition-colors hover:border-accent/45 hover:text-accent"
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+
+                <form onSubmit={handleSendChat} className="mt-3 flex gap-2">
                   <input
                     type="text"
                     value={chatInput}

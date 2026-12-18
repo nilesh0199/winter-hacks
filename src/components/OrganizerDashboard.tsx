@@ -9,8 +9,10 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  Gift,
   GitBranch,
   Lock,
+  Mail,
   Plus,
   Search,
   ShieldCheck,
@@ -38,6 +40,7 @@ import { CopyButton, copyToClipboard } from "./ui/CopyButton";
 import { DrawCeremonyModal } from "./ui/DrawCeremonyModal";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 import { Modal } from "./ui/Modal";
+import { OrganizerMissionStrip } from "./ui/OrganizerMissionStrip";
 import { OriginMenu } from "./ui/OriginMenu";
 import { OrganizerSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
@@ -773,7 +776,19 @@ export function OrganizerDashboard({
         {/* TAB 1: PARTICIPANTS */}
         {activeTab === "participants" && (
           <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <OrganizerMissionStrip
+              status={exchange.status}
+              feasible={exchange.feasibility.feasible}
+              participants={activeParticipants}
+              exchangeDate={exchange.exchangeDate}
+              exchangeTime={exchange.exchangeTime || "20:00"}
+              origin={origin}
+              onJumpToDraw={() => switchTab("rules")}
+              onCopyAllLinks={handleCopyAllLinks}
+              onCelebrate={() => setConfettiTick((t) => t + 1)}
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <div>
                 <h2 className="text-base font-semibold text-ink">
                   Participants &amp; Private Links
@@ -882,8 +897,27 @@ export function OrganizerDashboard({
                         : "hover:border-black/25 hover:bg-surface/40"
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                          p.status === "dropped"
+                            ? "border-black/10 bg-surface text-ink-subtle"
+                            : exchange.status === "drawn"
+                              ? p.hasRevealed
+                                ? "border-accent/35 bg-accent-soft text-accent"
+                                : "border-danger/25 bg-red-50/70 text-danger dark:border-red-500/30 dark:bg-red-950/35"
+                              : "border-black/10 bg-surface text-accent"
+                        }`}
+                      >
+                        {exchange.status === "drawn" && p.hasRevealed ? (
+                          <Gift className="h-4 w-4" />
+                        ) : (
+                          <Mail className="h-4 w-4" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span className="text-base font-medium text-ink">
                           {p.name}
                         </span>
@@ -948,6 +982,7 @@ export function OrganizerDashboard({
                             Address saved
                           </span>
                         )}
+                      </div>
                       </div>
                     </div>
 
@@ -1311,6 +1346,7 @@ export function OrganizerDashboard({
       <DrawCeremonyModal
         open={showDrawCeremony}
         participantCount={activeParticipants.length}
+        onCopyAll={handleCopyAllLinks}
         onClose={() => {
           setShowDrawCeremony(false);
           switchTab("participants");
