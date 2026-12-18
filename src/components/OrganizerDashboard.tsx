@@ -526,7 +526,7 @@ export function OrganizerDashboard({
     >
       {/* Sticky Navigation Bar + Collapsing Title (Navigation PDF #9) */}
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
@@ -589,7 +589,7 @@ export function OrganizerDashboard({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Editorial Masthead + Operational Readiness Ledger (no puffy card nesting) */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

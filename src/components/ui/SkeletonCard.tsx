@@ -53,7 +53,7 @@ export function OrganizerSkeleton() {
     >
       {/* Sticky header mirror */}
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Bar className="h-9 w-9 rounded-full" />
             <Bar className="h-3.5 w-44" />
@@ -65,7 +65,7 @@ export function OrganizerSkeleton() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Masthead + 3-col hairline readiness strip mirror */}
         <section className="space-y-4">
           <div className="flex items-baseline justify-between gap-3">
@@ -145,7 +145,7 @@ export function ParticipantSkeleton() {
       aria-label="Loading Secret Santa portal"
     >
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="space-y-1.5">
             <Bar className="h-2.5 w-36" />
             <Bar className="h-6 w-28" />
@@ -154,7 +154,7 @@ export function ParticipantSkeleton() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* 3-col hairline metadata ledger mirror */}
         <div className="grid grid-cols-1 divide-y divide-black/10 border-y border-black/10 py-2 text-center sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[0, 1, 2].map((col) => (
@@ -210,7 +210,7 @@ export function AccountSkeleton() {
       aria-label="Loading account hub"
     >
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Bar className="h-9 w-9 rounded-full" />
             <Bar className="h-3.5 w-36" />
@@ -219,7 +219,7 @@ export function AccountSkeleton() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         <section className="space-y-2 border-b border-black/10 pb-6">
           <Bar className="h-2.5 w-52" />
           <Bar className="h-9 w-64 sm:h-10" />
@@ -263,7 +263,7 @@ export function GroupInviteSkeleton() {
       aria-label="Loading group invite"
     >
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
           <div className="flex items-center gap-2.5">
             <Bar className="h-9 w-9 rounded-full" />
             <Bar className="hidden h-4 w-36 min-[410px]:block" />
@@ -275,7 +275,7 @@ export function GroupInviteSkeleton() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="w-full space-y-5 rounded-xl border border-black/15 bg-white p-6 sm:p-8">
           <div className="flex items-center justify-between">
             <Bar className="h-3 w-40" />

@@ -616,7 +616,7 @@ export function ParticipantPortal({ token }: { token: string }) {
       }}
     >
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <BrandLogo size="md" />
             <div className="min-w-0">
@@ -641,7 +641,7 @@ export function ParticipantPortal({ token }: { token: string }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Flat hairline metadata ledger with timezone-aware shipping & local call time */}
         {(() => {
           const viewerTz = timezone || data.self.timezone || "Asia/Kolkata";

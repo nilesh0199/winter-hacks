@@ -76,7 +76,7 @@ export function AccountHub() {
   return (
     <div className="animate-handoff-in min-h-screen bg-surface bg-editorial-grid">
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -107,7 +107,7 @@ export function AccountHub() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {!data?.user ? (
           <div className="rounded-xl border border-black/15 bg-white p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">

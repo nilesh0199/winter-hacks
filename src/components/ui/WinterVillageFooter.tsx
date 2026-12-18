@@ -57,7 +57,7 @@ export function WinterVillageFooter() {
           </svg>
 
           {/* Top overlay bar inside snow sky */}
-          <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-4 pb-10 pt-5 sm:px-6">
+          <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-4 pb-10 pt-5 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <span
@@ -131,10 +131,10 @@ export function WinterVillageFooter() {
 
         {/* Ground strip with bold editorial Wordmark Cutout + Bugging Bad Colophon */}
         <div
-          className="border-t border-black/10 px-4 py-6 transition-colors duration-500 sm:px-6"
+          className="border-t border-black/10 px-4 py-6 transition-colors duration-500 sm:px-6 lg:px-8"
           style={{ backgroundColor: groundBg }}
         >
-          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <Link
               href="/"
               className="group flex items-center gap-3.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -178,7 +178,7 @@ export function WinterVillageFooter() {
           </div>
 
           <div
-            className={`mx-auto mt-5 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-[11px] transition-colors duration-300 ${
+            className={`mx-auto mt-5 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-[11px] transition-colors duration-300 ${
               night ? "border-white/10" : "border-black/10"
             }`}
             style={{ color: subTextColor }}

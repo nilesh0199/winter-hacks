@@ -185,7 +185,7 @@ export function GroupInviteClient({
   return (
     <div className="animate-handoff-in flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid">
       <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-3.5 lg:px-8">
           <Link
             href="/"
             className="flex min-w-0 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:gap-2.5"
@@ -201,7 +201,7 @@ export function GroupInviteClient({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-4 py-10 sm:px-6">
+      <main className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         {!invite || notFoundMsg ? (
           <div className="w-full rounded-xl border border-black/15 bg-white p-8 text-center">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
