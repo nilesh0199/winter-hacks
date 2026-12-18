@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateExchangeDates } from "@/lib/currencies";
 import { hashPin } from "@/lib/crypto/seal";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
@@ -37,6 +38,18 @@ export async function PATCH(
     minCycleLength?: 2 | 3;
     organizerPin?: string;
   };
+
+  const nextShipping =
+    body.shippingDeadline !== undefined
+      ? body.shippingDeadline
+      : existing.shippingDeadline;
+  const nextExchangeDate =
+    body.exchangeDate !== undefined ? body.exchangeDate : existing.exchangeDate;
+
+  const dateError = validateExchangeDates(nextShipping, nextExchangeDate);
+  if (dateError) {
+    return NextResponse.json({ error: dateError }, { status: 400 });
+  }
 
   const updated = await storage.updateExchange(existing.id, (curr) => ({
     ...curr,

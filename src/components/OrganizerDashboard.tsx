@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarClock,
   CheckCircle2,
   ClipboardList,
   GitBranch,
@@ -26,6 +27,7 @@ import {
   formatLocalTimeForZone,
   getTimezoneOption,
   TIMEZONE_OPTIONS,
+  validateExchangeDates,
 } from "@/lib/currencies";
 import { saveRecentExchange } from "@/lib/recentExchanges";
 import type { OrganizerExchangeView } from "@/lib/sanitize";
@@ -336,6 +338,12 @@ export function OrganizerDashboard({
 
   async function handleSaveSchedule(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
+    const dateError = validateExchangeDates(draftShipDate, draftCallDate);
+    if (dateError) {
+      setError(dateError);
+      return;
+    }
     const res = await fetch(`/api/exchanges/${organizerCode}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -639,9 +647,15 @@ export function OrganizerDashboard({
                     setDraftCallTime(exchange.exchangeTime || "20:00");
                     setEditingSchedule((v) => !v);
                   }}
-                  className="font-mono text-[10px] font-medium text-accent hover:underline"
+                  aria-expanded={editingSchedule}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    editingSchedule
+                      ? "border-accent/50 bg-accent-soft text-accent dark:border-[#6EE7B7]/45 dark:bg-[#1D3529] dark:text-[#6EE7B7]"
+                      : "border-black/15 bg-surface-subtle text-ink hover:border-accent/45 hover:bg-accent-soft/50 hover:text-accent dark:border-white/15 dark:bg-[#1A2D24] dark:text-[#F4F1EA] dark:hover:border-[#6EE7B7]/45 dark:hover:text-[#6EE7B7]"
+                  }`}
                 >
-                  {editingSchedule ? "Close" : "Edit dates"}
+                  <CalendarClock className="h-3.5 w-3.5 shrink-0 text-accent dark:text-[#6EE7B7]" />
+                  <span>{editingSchedule ? "Close" : "Edit dates"}</span>
                 </button>
               </div>
               <p className="mt-0.5 font-mono text-sm font-medium text-ink">

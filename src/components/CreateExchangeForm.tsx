@@ -21,6 +21,7 @@ import {
   getTimezoneOption,
   SUPPORTED_CURRENCIES,
   TIMEZONE_OPTIONS,
+  validateExchangeDates,
 } from "@/lib/currencies";
 import { saveRecentExchange } from "@/lib/recentExchanges";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
@@ -155,6 +156,12 @@ export function CreateExchangeForm() {
       setError("Please give your exchange a title.");
       return false;
     }
+    const dateError = validateExchangeDates(shippingDeadline, exchangeDate);
+    if (dateError) {
+      setScheduleOpen(true);
+      setError(dateError);
+      return false;
+    }
     if (cleaned.length < 3 && minCycleLength === 3) {
       setError(
         "Add at least 3 participants (or allow mutual swaps for 2-person groups)."
@@ -206,6 +213,7 @@ export function CreateExchangeForm() {
   const hostTzShort =
     getTimezoneOption(hostTimezone).shortLabel.split(" ")[0];
   const validParticipants = participants.filter((p) => p.name.trim().length > 0);
+  const scheduleDateError = validateExchangeDates(shippingDeadline, exchangeDate);
 
   return (
     <form
@@ -347,7 +355,10 @@ export function CreateExchangeForm() {
                   </label>
                   <SmoothDatePicker
                     value={shippingDeadline}
-                    onChange={setShippingDeadline}
+                    onChange={(val) => {
+                      setShippingDeadline(val);
+                      setError(null);
+                    }}
                     ariaLabel="Shipping deadline"
                   />
                 </div>
@@ -359,11 +370,20 @@ export function CreateExchangeForm() {
                   <SmoothDateTimePicker
                     dateValue={exchangeDate}
                     timeValue={exchangeTime}
-                    onDateChange={setExchangeDate}
+                    onDateChange={(val) => {
+                      setExchangeDate(val);
+                      setError(null);
+                    }}
                     onTimeChange={setExchangeTime}
                     ariaLabel="Gift open date and time"
                   />
                 </div>
+
+                {scheduleDateError && (
+                  <p className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:border-red-500/30 dark:bg-red-950/40">
+                    {scheduleDateError}
+                  </p>
+                )}
 
                 <div className="sm:col-span-2">
                   <label className="mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">

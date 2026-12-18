@@ -158,6 +158,33 @@ export function formatDateShort(isoDate: string): string {
 }
 
 /**
+ * Ensures the gift shipping deadline is on or before the gift opening date.
+ * Returns a user-facing error message if invalid, or null if valid.
+ */
+export function validateExchangeDates(
+  shippingDeadline?: string,
+  exchangeDate?: string
+): string | null {
+  const ship = (shippingDeadline ?? "").trim();
+  const open = (exchangeDate ?? "").trim();
+  if (!ship || !open) return null;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ship) && /^\d{4}-\d{2}-\d{2}$/.test(open)) {
+    if (ship > open) {
+      return `Shipping deadline (${formatDateShort(ship)}) cannot be after the gift opening date (${formatDateShort(open)}).`;
+    }
+    return null;
+  }
+
+  const shipMs = Date.parse(ship);
+  const openMs = Date.parse(open);
+  if (!Number.isNaN(shipMs) && !Number.isNaN(openMs) && shipMs > openMs) {
+    return `Shipping deadline (${formatDateShort(ship)}) cannot be after the gift opening date (${formatDateShort(open)}).`;
+  }
+  return null;
+}
+
+/**
  * Returns the UTC offset in minutes at `atDate` for any IANA timezone,
  * handling half-hour zones like Asia/Kolkata (+330) and DST transitions accurately.
  */

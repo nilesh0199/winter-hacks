@@ -5,6 +5,7 @@ import {
   formatOffsetDelta,
   getTimezoneOffsetMinutes,
   TIMEZONE_OPTIONS,
+  validateExchangeDates,
 } from "../currencies";
 
 describe("Indian-first Timezone & Currency Utilities", () => {
@@ -49,5 +50,12 @@ describe("Indian-first Timezone & Currency Utilities", () => {
 
     expect(london).toContain("2:30");
     expect(singapore).toContain("10:30");
+  });
+
+  it("rejects shipping deadlines after gift opening date and allows same-day or earlier", () => {
+    expect(validateExchangeDates("2026-12-15", "2026-12-25")).toBeNull();
+    expect(validateExchangeDates("2026-12-25", "2026-12-25")).toBeNull();
+    const err = validateExchangeDates("2026-12-28", "2026-12-25");
+    expect(err).toContain("cannot be after the gift opening date");
   });
 });

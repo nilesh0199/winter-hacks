@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getSessionUser } from "@/lib/auth/jwt";
+import { validateExchangeDates } from "@/lib/currencies";
 import { generateId, generateToken, hashPin } from "@/lib/crypto/seal";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
         { error: "Exchange title is required." },
         { status: 400 }
       );
+    }
+
+    const dateError = validateExchangeDates(
+      body.shippingDeadline,
+      body.exchangeDate
+    );
+    if (dateError) {
+      return NextResponse.json({ error: dateError }, { status: 400 });
     }
 
     const now = new Date().toISOString();
