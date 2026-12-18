@@ -102,12 +102,12 @@ export function OrganizerSkeleton() {
             <Bar className="h-10 w-10 rounded-full" />
           </div>
 
-          {/* Tabular participant rows mirror */}
-          <div className="divide-y divide-black/10 overflow-hidden rounded-lg border border-black/15 bg-white">
-            {[0, 1, 2, 3, 4].map((row) => (
+          {/* 2-col participant card grid mirror */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {[0, 1, 2, 3].map((row) => (
               <div
                 key={row}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/15 bg-white p-4 sm:px-5"
               >
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export function OrganizerSkeleton() {
                       <Bar className="h-3 w-20" />
                     </span>
                   </div>
-                  <Bar className="h-3 w-56" />
+                  <Bar className="h-3 w-52" />
                 </div>
                 <div className="flex items-center gap-2">
                   <Bar className="h-10 w-32 rounded-md" />
@@ -231,11 +231,11 @@ export function AccountSkeleton() {
               <Bar className="h-4 w-48" />
               <Bar className="h-3.5 w-20" />
             </div>
-            <div className="divide-y divide-black/10 overflow-hidden rounded-lg border border-black/15 bg-white">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {[0, 1].map((row) => (
                 <div
                   key={row}
-                  className="flex items-center justify-between gap-3 p-4"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-black/15 bg-white p-4 sm:px-5"
                 >
                   <div className="space-y-2">
                     <Bar className="h-4 w-52" />

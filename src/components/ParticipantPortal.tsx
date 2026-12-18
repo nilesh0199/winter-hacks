@@ -795,6 +795,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                   </div>
                 )}
 
+                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.15fr_0.95fr]">
                 <div className="rounded-lg border border-black/15 bg-white p-6 ring-1 ring-inset ring-black/[0.05] sm:p-7">
                   <div className="flex items-start justify-between gap-4 border-b border-black/10 pb-5">
                     <div>
@@ -1075,6 +1076,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                         )}
                     </div>
                   )}
+                </div>
                 </div>
               </div>
             ) : null}

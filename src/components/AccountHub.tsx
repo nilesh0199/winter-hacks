@@ -167,15 +167,15 @@ export function AccountHub() {
                   Exchanges created while signed in appear here automatically.
                 </p>
               ) : (
-                <div className="divide-y divide-black/10 overflow-hidden rounded-xl border border-black/15 bg-white">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {data.organized.map((ex) => (
                     <Link
                       key={ex.id}
                       href={`/e/${ex.organizerCode}`}
-                      className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-surface/70"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/15 bg-white p-4 transition-colors hover:border-black/25 hover:bg-surface/70 sm:px-5"
                     >
                       <div>
-                        <p className="font-medium text-ink">{ex.title}</p>
+                        <p className="text-base font-medium text-ink">{ex.title}</p>
                         <p className="mt-0.5 font-mono text-xs text-ink-muted">
                           {ex.joinCode} · {ex.activeCount} active ·{" "}
                           {formatBudget(ex.budgetAmount, ex.currency)} ·{" "}
@@ -207,15 +207,15 @@ export function AccountHub() {
                   account&rdquo; so only @{data.user.username} can open it.
                 </p>
               ) : (
-                <div className="divide-y divide-black/10 overflow-hidden rounded-xl border border-black/15 bg-white">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {data.participating.map((item) => (
                     <Link
                       key={item.revealToken}
                       href={`/r/${item.revealToken}`}
-                      className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-surface/70"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/15 bg-white p-4 transition-colors hover:border-black/25 hover:bg-surface/70 sm:px-5"
                     >
                       <div>
-                        <p className="font-medium text-ink">
+                        <p className="text-base font-medium text-ink">
                           {item.title}{" "}
                           <span className="text-xs font-normal text-ink-muted">
                             (as {item.participantName})

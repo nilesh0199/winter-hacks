@@ -870,21 +870,23 @@ export function OrganizerDashboard({
               </form>
             )}
 
-            <div className="divide-y divide-black/10 overflow-hidden rounded-lg border border-black/15 bg-white">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {filteredParticipants.map((p) => {
                 const revealUrl = `${origin}/r/${p.revealToken}`;
                 return (
                   <div
                     key={p.id}
-                    className={`flex flex-wrap items-center justify-between gap-3 p-4 transition-colors ${
+                    className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border border-black/15 bg-white p-4 transition-colors sm:px-5 ${
                       p.status === "dropped"
                         ? "bg-surface-subtle/60 opacity-65"
-                        : "hover:bg-surface/60"
+                        : "hover:border-black/25 hover:bg-surface/40"
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <span className="font-medium text-ink">{p.name}</span>
+                        <span className="text-base font-medium text-ink">
+                          {p.name}
+                        </span>
                         {p.status === "dropped" ? (
                           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-danger">
                             <span className="h-1.5 w-1.5 rounded-full bg-danger" />
@@ -993,7 +995,8 @@ export function OrganizerDashboard({
 
         {/* TAB 2: RULES & DRAW */}
         {activeTab === "rules" && (
-          <section className="space-y-5">
+          <section className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_1.15fr]">
+            <div className="space-y-5">
             {/* Feasibility Status Card */}
             <div
               className={`rounded-lg border p-5 ${
@@ -1070,9 +1073,10 @@ export function OrganizerDashboard({
                 </div>
               )}
             </div>
+            </div>
 
             {/* Exclusions Manager */}
-            <div className="rounded-lg border border-black/15 bg-white p-5">
+            <div className="rounded-xl border border-black/15 bg-white p-5">
               <h3 className="text-sm font-semibold text-ink">
                 Exclusion rules ({exchange.exclusions.length})
               </h3>
