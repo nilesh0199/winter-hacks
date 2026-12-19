@@ -3,32 +3,38 @@
 @tailwind utilities;
 
 :root {
-  --c-surface: 248 246 242;
-  --c-surface-card: 255 255 255;
-  --c-surface-subtle: 239 236 230;
-  --c-ink: 22 22 21;
-  --c-ink-muted: 92 88 82;
-  --c-ink-subtle: 120 115 106;
-  --c-accent: 20 83 45;
-  --c-accent-hover: 22 101 52;
-  --c-accent-soft: 220 252 231;
-  --c-danger: 153 27 27;
-  --c-danger-soft: 254 226 226;
+  --c-surface: 235 234 248;
+  --c-surface-card: 251 250 255;
+  --c-surface-subtle: 221 221 243;
+  --c-ink: 22 22 59;
+  --c-ink-muted: 64 67 108;
+  --c-ink-subtle: 90 94 134;
+  --c-accent: 36 42 104;
+  --c-accent-hover: 48 56 130;
+  --c-accent-soft: 224 228 250;
+  --c-danger: 178 18 28;
+  --c-danger-soft: 252 224 232;
+  --c-gold: 162 102 8;
+  --c-gold-hover: 132 82 6;
+  --c-gold-soft: 254 240 199;
 }
 
 html.dark {
   color-scheme: dark;
-  --c-surface: 13 24 19;
-  --c-surface-card: 19 34 27;
-  --c-surface-subtle: 26 45 36;
-  --c-ink: 244 241 234;
-  --c-ink-muted: 184 193 187;
-  --c-ink-subtle: 142 153 146;
-  --c-accent: 34 130 78;
-  --c-accent-hover: 42 150 92;
-  --c-accent-soft: 22 52 37;
-  --c-danger: 220 38 38;
-  --c-danger-soft: 69 22 24;
+  --c-surface: 14 17 40;
+  --c-surface-card: 23 27 58;
+  --c-surface-subtle: 34 40 82;
+  --c-ink: 246 245 252;
+  --c-ink-muted: 208 211 236;
+  --c-ink-subtle: 164 170 208;
+  --c-accent: 129 140 248;
+  --c-accent-hover: 165 180 252;
+  --c-accent-soft: 34 42 94;
+  --c-danger: 225 45 64;
+  --c-danger-soft: 78 22 38;
+  --c-gold: 246 202 104;
+  --c-gold-hover: 252 222 142;
+  --c-gold-soft: 76 54 18;
 }
 
 html {
@@ -44,19 +50,77 @@ body {
   min-height: 100vh;
 }
 
-/* Crisp architectural drafting dot matrix + cotton-paper tactile grain */
+/* Winter Twilight Alpine Village canvas — frosted lavender-periwinkle + sunset rose + lantern gold */
 .bg-editorial-grid {
   background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(22, 22, 21, 0.055) 1px, transparent 1px);
-  background-size: 160px 160px, 24px 24px;
+    radial-gradient(ellipse 64% 48% at 6% 0%, rgba(132, 146, 232, 0.30), transparent 68%),
+    radial-gradient(ellipse 58% 46% at 96% 8%, rgba(238, 134, 184, 0.28), transparent 66%),
+    radial-gradient(ellipse 68% 52% at 14% 96%, rgba(162, 152, 236, 0.22), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 88% 88%, rgba(248, 184, 82, 0.24), transparent 66%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(54, 58, 118, 0.11) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 160px 160px, 24px 24px;
 }
 
 html.dark .bg-editorial-grid {
   background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(244, 241, 234, 0.06) 1px, transparent 1px);
-  background-size: 160px 160px, 24px 24px;
+    radial-gradient(ellipse 64% 48% at 8% 0%, rgba(92, 108, 224, 0.32), transparent 66%),
+    radial-gradient(ellipse 58% 48% at 94% 8%, rgba(192, 42, 78, 0.34), transparent 64%),
+    radial-gradient(ellipse 68% 52% at 16% 96%, rgba(124, 74, 224, 0.24), transparent 68%),
+    radial-gradient(ellipse 54% 42% at 86% 88%, rgba(228, 160, 50, 0.20), transparent 66%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+    radial-gradient(rgba(218, 222, 255, 0.10) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 160px 160px, 24px 24px;
+}
+
+/* Signature Twilight Midnight-to-Sleigh-Crimson Header Bar (matching landing hero) */
+.festive-header {
+  background: linear-gradient(100deg, #1a1942 0%, #2e2664 46%, #8f1124 100%);
+  color: #fff8f8;
+  border-bottom: 1px solid rgba(250, 208, 118, 0.48);
+}
+
+html.dark .festive-header {
+  background: linear-gradient(100deg, #0e0f2c 0%, #1f1b4a 50%, #6d0e1e 100%);
+  color: #f8f7ff;
+  border-bottom: 1px solid rgba(246, 202, 104, 0.40);
+}
+
+/* Frosted Twilight Holiday Card Surfaces matching hero sky, blush clouds, lantern light & snow */
+.card-cranberry {
+  background-color: #fceef3;
+  border-color: rgba(178, 18, 28, 0.28);
+}
+html.dark .card-cranberry {
+  background-color: #31172a;
+  border-color: rgba(244, 114, 148, 0.36);
+}
+
+.card-pine {
+  background-color: #eceffa;
+  border-color: rgba(36, 42, 104, 0.24);
+}
+html.dark .card-pine {
+  background-color: #19214a;
+  border-color: rgba(129, 140, 248, 0.36);
+}
+
+.card-gold {
+  background-color: #fdf4df;
+  border-color: rgba(178, 118, 22, 0.38);
+}
+html.dark .card-gold {
+  background-color: #332512;
+  border-color: rgba(246, 202, 104, 0.40);
+}
+
+.card-cream {
+  background-color: #faf9ff;
+  border-color: rgba(36, 42, 104, 0.18);
+}
+html.dark .card-cream {
+  background-color: #1b2042;
+  border-color: rgba(192, 198, 242, 0.28);
 }
 
 /* Tactile physical press depth on primary controls (palakonweb craft) */
@@ -84,7 +148,7 @@ html.dark .bg-editorial-grid {
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background-color: #ebe7df;
+  background-color: #e2e1f4;
 }
 
 .skeleton-shimmer::after {
@@ -420,6 +484,11 @@ html.dark .bg-editorial-grid {
 }
 
 /* Global Pine-Charcoal Dark Mode Surface & Hairline Adaptation */
+/* Also lift residual bg-white cards slightly warmer in both modes so nothing looks flat/bleak */
+.bg-white {
+  background-color: rgb(var(--c-surface-card));
+}
+
 html.dark .bg-white {
   background-color: rgb(var(--c-surface-card));
 }
@@ -442,6 +511,11 @@ html.dark .bg-white\/80 {
 
 html.dark .hover\:bg-white:hover {
   background-color: rgb(var(--c-surface-subtle));
+}
+
+html.dark .focus\:bg-white:focus,
+html.dark .focus-visible\:bg-white:focus-visible {
+  background-color: rgb(var(--c-surface-card));
 }
 
 html.dark .border-black\/5 {
@@ -478,25 +552,48 @@ html.dark .ring-white {
 }
 
 html.dark .text-accent {
-  color: #6ee7b7;
+  color: #a5b4fc;
+}
+
+html.dark .bg-accent.text-white {
+  background-color: #2f3585;
+  color: #f8f8ff;
+}
+
+html.dark .bg-accent.text-white:hover {
+  background-color: #3b42a0;
+}
+
+html.dark .bg-danger.text-white {
+  background-color: #b2121c;
+  color: #fff8f8;
+}
+
+html.dark .bg-danger.text-white:hover {
+  background-color: #c91824;
+}
+
+html.dark .bg-gold.text-white {
+  background-color: #9e6408;
+  color: #fffdf5;
 }
 
 html.dark .text-danger {
-  color: #fca5a5;
+  color: #fda4af;
 }
 
 html.dark .bg-ink.text-white {
-  background-color: #f4f1ea;
-  color: #13221b;
+  background-color: #f6f5fc;
+  color: #16163b;
 }
 
 html.dark .bg-ink.text-white:hover {
-  background-color: #e2ddd2;
+  background-color: #e4e4f7;
 }
 
 html.dark .bg-ink.text-white:disabled {
-  background-color: rgba(244, 241, 234, 0.25);
-  color: rgba(244, 241, 234, 0.72);
+  background-color: rgba(246, 245, 252, 0.25);
+  color: rgba(246, 245, 252, 0.72);
   opacity: 1;
 }
 
@@ -530,15 +627,15 @@ html.dark .text-amber-900 {
 }
 
 html.dark .skeleton-shimmer {
-  background-color: #1b3026;
+  background-color: #1f2448;
 }
 
 html.dark .skeleton-shimmer::after {
   background: linear-gradient(
     90deg,
-    rgba(244, 241, 234, 0) 0%,
-    rgba(244, 241, 234, 0.14) 48%,
-    rgba(244, 241, 234, 0) 100%
+    rgba(246, 245, 252, 0) 0%,
+    rgba(196, 204, 255, 0.16) 48%,
+    rgba(246, 245, 252, 0) 100%
   );
 }
 
@@ -549,8 +646,8 @@ html.dark select {
 }
 
 html.dark select option {
-  background-color: #13221b;
-  color: #f4f1ea;
+  background-color: #171b3a;
+  color: #f6f5fc;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -560,4 +657,256 @@ html.dark select option {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Winter twilight airmail stripe (sleigh crimson · snow ivory · midnight indigo · lantern gold) */
+.holiday-airmail-bar {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #b8121b 0px,
+    #b8121b 12px,
+    #f9f8ff 12px,
+    #f9f8ff 18px,
+    #1e1d4a 18px,
+    #1e1d4a 30px,
+    #e2a638 30px,
+    #e2a638 36px
+  );
+}
+
+html.dark .holiday-airmail-bar {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #cf1f2d 0px,
+    #cf1f2d 12px,
+    #171b3a 12px,
+    #171b3a 18px,
+    #6366f1 18px,
+    #6366f1 30px,
+    #f2c258 30px,
+    #f2c258 36px
+  );
+}
+
+/* Delicate editorial twinkling fairy lights */
+@keyframes festiveTwinkle {
+  0%, 100% {
+    opacity: 0.96;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+@keyframes festiveGlowPulse {
+  0%, 100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.1;
+  }
+}
+
+.twinkle-bulb {
+  animation: festiveTwinkle 3.2s ease-in-out infinite;
+}
+
+.twinkle-bulb-glow {
+  animation: festiveGlowPulse 3.2s ease-in-out infinite;
+}
+
+/* React Bits ShinyText-inspired sweeping metallic gold reflection */
+@keyframes goldSheen {
+  0% {
+    background-position: 180% center;
+  }
+  100% {
+    background-position: -80% center;
+  }
+}
+
+.shiny-gold-text {
+  background: linear-gradient(
+    110deg,
+    #8c5f12 18%,
+    #d4a13e 42%,
+    #fff1c2 50%,
+    #b87c1e 58%,
+    #8c5f12 82%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldSheen 3.6s linear infinite;
+}
+
+html.dark .shiny-gold-text {
+  background: linear-gradient(
+    110deg,
+    #d8aa4c 18%,
+    #f6d98a 44%,
+    #fff7dd 50%,
+    #e6b85c 58%,
+    #c99636 82%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .text-gold {
+  color: #f3cb74;
+}
+
+html.dark .bg-gold-soft,
+html.dark .bg-gold-soft\/40,
+html.dark .bg-gold-soft\/45,
+html.dark .bg-gold-soft\/50,
+html.dark .bg-gold-soft\/60,
+html.dark .bg-gold-soft\/70 {
+  background-color: rgba(180, 126, 26, 0.22);
+}
+
+html.dark .bg-danger-soft,
+html.dark .bg-danger-soft\/20,
+html.dark .bg-danger-soft\/30,
+html.dark .bg-danger-soft\/35 {
+  background-color: rgba(170, 30, 36, 0.2);
+}
+
+html.dark .bg-accent-soft,
+html.dark .bg-accent-soft\/35,
+html.dark .bg-accent-soft\/40,
+html.dark .bg-accent-soft\/45,
+html.dark .bg-accent-soft\/50,
+html.dark .bg-accent-soft\/60,
+html.dark .bg-accent-soft\/70 {
+  background-color: rgba(67, 74, 168, 0.30);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle-bulb,
+  .twinkle-bulb-glow,
+  .shiny-gold-text,
+  .holiday-border-beam::before,
+  .ticket-snow-dot {
+    animation: none;
+  }
+}
+
+/* Magic UI BorderBeam-inspired rotating festive rim light */
+@keyframes borderBeamSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.holiday-border-beam {
+  position: relative;
+  overflow: hidden;
+  padding: 2px;
+  background: rgba(178, 122, 28, 0.25);
+}
+
+.holiday-border-beam::before {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #d4a13e 45deg,
+    #a61f24 95deg,
+    transparent 150deg,
+    transparent 210deg,
+    #1c7a47 260deg,
+    #f6d686 310deg,
+    transparent 360deg
+  );
+  animation: borderBeamSpin 5.5s linear infinite;
+}
+
+/* Gentle micro-snowflakes drifting inside the holiday reveal card */
+@keyframes ticketSnowFall {
+  0% {
+    transform: translateY(-12px) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.78;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(420px) translateX(18px);
+    opacity: 0;
+  }
+}
+
+.ticket-snow-dot {
+  animation: ticketSnowFall linear infinite;
+}
+
+@keyframes cuteMascotBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+.cute-mascot-bob {
+  animation: cuteMascotBob 3.4s ease-in-out infinite;
+}
+
+/* Hanging 3D gold bell gentle pendulum sway (rings briskly on button hover) */
+@keyframes bellPendulum {
+  0%, 100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes bellRingHover {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-22deg);
+  }
+  45% {
+    transform: rotate(20deg);
+  }
+  70% {
+    transform: rotate(-14deg);
+  }
+  88% {
+    transform: rotate(8deg);
+  }
+}
+
+.holiday-hanging-bell {
+  transform-origin: top center;
+  animation: bellPendulum 3.2s ease-in-out infinite;
+}
+
+.group\/bell:hover .holiday-hanging-bell {
+  animation: bellRingHover 0.65s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-hanging-bell,
+  .group\/bell:hover .holiday-hanging-bell,
+  .cute-mascot-bob {
+    animation: none;
+  }
 }

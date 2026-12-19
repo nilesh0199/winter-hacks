@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { DM_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { PeekingHolidayVisitor } from "@/components/ui/HolidayDecorations";
 import { WinterSnowfall } from "@/components/ui/WinterSnowfall";
 import "./globals.css";
 
@@ -48,6 +49,7 @@ export default function RootLayout({
         </Script>
         <WinterSnowfall enabled />
         <div className="relative z-20">{children}</div>
+        <PeekingHolidayVisitor />
       </body>
     </html>
   );

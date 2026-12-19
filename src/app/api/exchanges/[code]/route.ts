@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeOrganizerAccess } from "@/lib/auth/organizerGuard";
 import { validateExchangeDates } from "@/lib/currencies";
 import { hashPin } from "@/lib/crypto/seal";
+import { sendPrivacySafeEmail } from "@/lib/notifications/email";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ code: string }> }
 ) {
   const { code } = await context.params;
@@ -13,6 +15,8 @@ export async function GET(
   if (!exchange) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, exchange);
+  if (denied) return denied;
   return NextResponse.json(sanitizeForOrganizer(exchange));
 }
 
@@ -25,6 +29,8 @@ export async function PATCH(
   if (!existing) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, existing);
+  if (denied) return denied;
 
   const body = (await req.json()) as {
     title?: string;
@@ -37,6 +43,7 @@ export async function PATCH(
     hostTimezone?: string;
     minCycleLength?: 2 | 3;
     organizerPin?: string;
+    revealNightOpen?: boolean;
   };
 
   const nextShipping =
@@ -85,7 +92,32 @@ export async function PATCH(
       body.organizerPin && body.organizerPin.trim().length >= 4
         ? hashPin(body.organizerPin.trim(), curr.id)
         : curr.organizerPinHash,
+    revealNightOpen:
+      curr.status === "drawn" && typeof body.revealNightOpen === "boolean"
+        ? body.revealNightOpen
+        : curr.revealNightOpen,
   }));
+
+  if (
+    updated &&
+    !existing.revealNightOpen &&
+    body.revealNightOpen === true &&
+    existing.status === "drawn"
+  ) {
+    const activeWithEmail = updated.participants.filter(
+      (p) => p.status === "active" && p.email
+    );
+    await Promise.allSettled(
+      activeWithEmail.map((p) =>
+        sendPrivacySafeEmail({
+          to: p.email,
+          category: "reveal-night",
+          subject: `${updated.title}: Reveal Night is unlocked!`,
+          text: `Hi ${p.name},\n\nYour organizer just unlocked Reveal Night for "${updated.title}".\nOpen your Secret Santa portal to see if you guessed your Santa right!\n\nHappy gifting!`,
+        })
+      )
+    );
+  }
 
   if (!updated) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });

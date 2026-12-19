@@ -28,7 +28,7 @@ export function LiquidShortlistButton({
       onClick={handleClick}
       aria-pressed={active}
       aria-label={active ? "Remove gift shortlist" : "Shortlist this gift idea"}
-      className={`relative inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-medium transition-colors ${
+      className={`relative inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium transition-colors ${
         active
           ? "border-red-200 bg-red-50 text-danger"
           : "border-black/10 bg-white text-ink-muted hover:border-black/20 hover:text-ink"

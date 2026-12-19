@@ -79,12 +79,7 @@ export function AuthModal({
   function handleCognitoGoogleSignIn() {
     setError(null);
     setCognitoHint(null);
-    if (!cognitoReady) {
-      setCognitoHint(
-        "AWS Cognito Google Login isn't configured in .env.local yet (add AWS_COGNITO_DOMAIN, AWS_COGNITO_USER_POOL_ID, and AWS_COGNITO_CLIENT_ID). Use Username & Password above right away."
-      );
-      return;
-    }
+    if (!cognitoReady) return;
 
     const returnTo =
       typeof window !== "undefined"
@@ -102,7 +97,7 @@ export function AuthModal({
       title={mode === "login" ? "Sign in to your account" : "Create your account"}
       subtitle={
         subtitle ||
-        "Use a simple username & password (no email required) or sign in with Google via AWS Cognito."
+        "Pick a simple username & password — no email required."
       }
     >
       <div className="space-y-4">
@@ -130,7 +125,7 @@ export function AuthModal({
 
         <form onSubmit={handlePasswordAuth} className="space-y-3">
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted">
               Username (no email needed)
             </label>
             <input
@@ -145,7 +140,7 @@ export function AuthModal({
 
           {mode === "register" && (
             <div>
-              <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+              <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted">
                 Display Name (optional)
               </label>
               <input
@@ -159,7 +154,7 @@ export function AuthModal({
           )}
 
           <div>
-            <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted">
               Password
             </label>
             <input
@@ -194,28 +189,32 @@ export function AuthModal({
           </button>
         </form>
 
-        <div className="flex items-center gap-3 py-1">
-          <span className="h-px flex-1 bg-black/10" />
-          <span className="font-mono text-[10px] uppercase tracking-widest text-ink-subtle">
-            or
-          </span>
-          <span className="h-px flex-1 bg-black/10" />
-        </div>
+        {cognitoReady && (
+          <>
+            <div className="flex items-center gap-3 py-1">
+              <span className="h-px flex-1 bg-black/10" />
+              <span className="font-mono text-xs uppercase tracking-widest text-ink-subtle">
+                or
+              </span>
+              <span className="h-px flex-1 bg-black/10" />
+            </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={handleCognitoGoogleSignIn}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-50"
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-            <path
-              fill="#EA4335"
-              d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-2H12z"
-            />
-          </svg>
-          Continue with Google (AWS Cognito)
-        </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleCognitoGoogleSignIn}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-50"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                <path
+                  fill="#EA4335"
+                  d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-2H12z"
+                />
+              </svg>
+              Continue with Google
+            </button>
+          </>
+        )}
 
         {cognitoHint && (
           <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">

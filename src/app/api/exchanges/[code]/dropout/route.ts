@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeOrganizerAccess } from "@/lib/auth/organizerGuard";
 import { generateId, sealAssignment, unsealAssignment } from "@/lib/crypto/seal";
 import { repairMatchingAfterDropout } from "@/lib/matching/repair";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
@@ -13,6 +14,8 @@ export async function POST(
   if (!existing) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, existing);
+  if (denied) return denied;
   if (existing.status !== "drawn") {
     return NextResponse.json(
       { error: "Draw has not been run yet. Remove participants directly instead." },

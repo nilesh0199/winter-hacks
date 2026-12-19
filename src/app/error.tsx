@@ -17,7 +17,7 @@ export default function GlobalError({
         <div className="mb-3 flex justify-center">
           <BrandLogo size="lg" />
         </div>
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
           Temporary Hiccup · Safe Recovery
         </p>
 

@@ -34,6 +34,11 @@ const config: Config = {
           DEFAULT: "rgb(var(--c-danger) / <alpha-value>)",
           soft: "rgb(var(--c-danger-soft) / <alpha-value>)",
         },
+        gold: {
+          DEFAULT: "rgb(var(--c-gold) / <alpha-value>)",
+          soft: "rgb(var(--c-gold-soft) / <alpha-value>)",
+          hover: "rgb(var(--c-gold-hover) / <alpha-value>)",
+        },
       },
       boxShadow: {
         pill: "0 8px 28px rgba(22, 22, 21, 0.08), 0 1px 2px rgba(22, 22, 21, 0.05)",

@@ -11,10 +11,13 @@ import {
   ClipboardList,
   Gift,
   GitBranch,
+  KeyRound,
   Lock,
   Mail,
   Plus,
+  RotateCcw,
   Search,
+  Share2,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -32,12 +35,19 @@ import {
   validateExchangeDates,
 } from "@/lib/currencies";
 import { saveRecentExchange } from "@/lib/recentExchanges";
+import { buildWhatsAppShareUrl } from "@/lib/festive";
+import type { OrganizerGateInfo } from "@/lib/auth/organizerGuard";
 import type { OrganizerExchangeView } from "@/lib/sanitize";
+import { AuthModal } from "./AuthModal";
 import { RecoveryActionsBar } from "./HeaderSignInButton";
 import { BrandLogo } from "./ui/BrandLogo";
 import { ConfettiBurst } from "./ui/ConfettiBurst";
 import { CopyButton, copyToClipboard } from "./ui/CopyButton";
 import { DrawCeremonyModal } from "./ui/DrawCeremonyModal";
+import {
+  HolidayAirmailStripe,
+  HolidayStringLights,
+} from "./ui/HolidayMotifs";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 import { Modal } from "./ui/Modal";
 import { OrganizerMissionStrip } from "./ui/OrganizerMissionStrip";
@@ -65,16 +75,24 @@ export function OrganizerDashboard({
   organizerCode,
   initialExchange,
   initialNotFound = false,
+  initialGate = null,
 }: {
   organizerCode: string;
   initialExchange?: OrganizerExchangeView | null;
   initialNotFound?: boolean;
+  initialGate?: OrganizerGateInfo | null;
 }) {
   const router = useRouter();
   const [exchange, setExchange] = useState<OrganizerExchangeView | null>(
     initialExchange ?? null
   );
-  const [loading, setLoading] = useState(true);
+  const [gate, setGate] = useState<OrganizerGateInfo | null>(initialGate);
+  const [gatePin, setGatePin] = useState("");
+  const [gateBusy, setGateBusy] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [loading, setLoading] = useState(
+    initialExchange === undefined && !initialNotFound && !initialGate
+  );
   const [error, setError] = useState<string | null>(
     initialNotFound ? "Exchange not found." : null
   );
@@ -110,6 +128,8 @@ export function OrganizerDashboard({
 
   // Dropout repair modal state & celebratory draw ceremony
   const [dropoutTargetId, setDropoutTargetId] = useState<string | null>(null);
+  const [confirmResetPinId, setConfirmResetPinId] = useState<string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [confettiTick, setConfettiTick] = useState(0);
   const [showDrawCeremony, setShowDrawCeremony] = useState(false);
   const [fallbackPinInput, setFallbackPinInput] = useState("");
@@ -153,9 +173,33 @@ export function OrganizerDashboard({
         signal: ctrl.signal,
       });
       const data = await res.json();
-      if (!res.ok) {
+      if (
+        res.status === 401 &&
+        (data.accountRequired || data.pinRequired || data.setupLockRequired)
+      ) {
+        setGate({
+          kind: data.accountRequired
+            ? "accountRequired"
+            : data.setupLockRequired
+              ? "setupLockRequired"
+              : "pinRequired",
+          ownerUsername: data.ownerUsername,
+          exchangeTitle: data.exchangeTitle || "Host Workspace",
+          joinCode: data.joinCode,
+        });
+        setExchange(null);
+      } else if (res.status === 403 && data.wrongAccount) {
+        setGate({
+          kind: "wrongAccount",
+          ownerUsername: data.ownerUsername,
+          exchangeTitle: data.exchangeTitle || "Host Workspace",
+          joinCode: data.joinCode,
+        });
+        setExchange(null);
+      } else if (!res.ok) {
         setError(data.error || "Could not load exchange.");
       } else {
+        setGate(null);
         setExchange(data);
         setError(null);
         saveRecentExchange({
@@ -175,8 +219,35 @@ export function OrganizerDashboard({
     }
   }, [organizerCode]);
 
+  async function handleUnlockOrganizer(e?: React.FormEvent, claimAccount = false) {
+    e?.preventDefault();
+    setGateBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/exchanges/${organizerCode}/unlock`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          claimAccount ? { claimAccount: true } : { pin: gatePin.trim() }
+        ),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not unlock host dashboard.");
+        return;
+      }
+      setGatePin("");
+      setLoading(true);
+      await loadExchange();
+    } catch {
+      setError("Network error unlocking host dashboard.");
+    } finally {
+      setGateBusy(false);
+    }
+  }
+
   useEffect(() => {
-    if (initialExchange !== undefined || initialNotFound) {
+    if (initialExchange !== undefined || initialNotFound || initialGate) {
       if (initialExchange) {
         saveRecentExchange({
           id: initialExchange.id,
@@ -187,26 +258,33 @@ export function OrganizerDashboard({
           updatedAt: new Date().toISOString(),
         });
       }
-      const timer = setTimeout(() => setLoading(false), 220);
-      return () => clearTimeout(timer);
+      setLoading(false);
+      return;
     }
     void loadExchange();
-  }, [initialExchange, initialNotFound, loadExchange]);
+  }, [initialExchange, initialNotFound, initialGate, loadExchange]);
 
-  // Auto-sync participant reveal/wishlist badges when organizer returns to this tab
+  // Auto-sync newly joined friends, reveals, and cheers every 15s + on tab focus
   useEffect(() => {
+    if (!exchange || gate) return;
     const onFocusOrVisible = () => {
       if (document.visibilityState === "visible") {
         void loadExchange();
       }
     };
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadExchange();
+      }
+    }, 15000);
     window.addEventListener("focus", onFocusOrVisible);
     document.addEventListener("visibilitychange", onFocusOrVisible);
     return () => {
+      window.clearInterval(intervalId);
       window.removeEventListener("focus", onFocusOrVisible);
       document.removeEventListener("visibilitychange", onFocusOrVisible);
     };
-  }, [loadExchange]);
+  }, [loadExchange, exchange, gate]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 44);
@@ -249,15 +327,54 @@ export function OrganizerDashboard({
 
   async function handleCopyAllLinks() {
     if (!exchange) return;
-    const text = [
-      `Group Invite: ${origin}/join/${exchange.joinCode} (Code: ${exchange.joinCode})`,
-      ...exchange.participants
-        .filter((p) => p.status === "active")
-        .map((p) => `${p.name}: ${origin}/r/${p.revealToken}`),
-    ].join("\n");
+    // Share ONLY the safe Room Join Link in group chats — never expose individual /r/ tokens!
+    const text = `Join our Secret Santa room "${exchange.title}"!\n${origin}/join/${exchange.joinCode}\nRoom Code: ${exchange.joinCode}`;
     if (await copyToClipboard(text)) {
-      setToast("Copied group & participant invite links");
-      setTimeout(() => setToast(null), 2200);
+      setToast("Copied safe room invite link for your group chat");
+      setTimeout(() => setToast(null), 2400);
+    }
+  }
+
+  async function handleSendCheer(message: string) {
+    if (!exchange) return;
+    const res = await fetch(`/api/exchanges/${organizerCode}/cheer`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    const data = await res.json();
+    if (res.ok && data.exchange) {
+      setExchange(data.exchange);
+      setConfettiTick((t) => t + 1);
+      setToast(
+        data.emailedCount > 0
+          ? `Cheer posted! Alerted ${data.emailedCount} friend(s).`
+          : "Cheer posted to everyone's portal!"
+      );
+      setTimeout(() => setToast(null), 2600);
+    } else {
+      setError(data.error || "Could not send cheer.");
+    }
+  }
+
+  async function handleToggleRevealNight() {
+    if (!exchange) return;
+    const next = !exchange.revealNightOpen;
+    const res = await fetch(`/api/exchanges/${organizerCode}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ revealNightOpen: next }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setExchange(data);
+      if (next) setConfettiTick((t) => t + 1);
+      setToast(
+        next
+          ? "Reveal Night unlocked! Friends can now check their Santa guesses."
+          : "Reveal Night hidden again."
+      );
+      setTimeout(() => setToast(null), 2800);
     }
   }
 
@@ -436,12 +553,119 @@ export function OrganizerDashboard({
     return <OrganizerSkeleton />;
   }
 
+  if (gate) {
+    const isAccountGate =
+      gate.kind === "accountRequired" || gate.kind === "wrongAccount";
+    return (
+      <div className="flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid">
+        <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center px-4 py-12">
+          <div className="w-full overflow-hidden rounded-2xl border border-gold/35 bg-white shadow-[0_18px_46px_-22px_rgba(26,22,19,0.28)]">
+            <HolidayAirmailStripe heightClass="h-[5px]" />
+            <div className="p-7">
+              <div className="flex items-center gap-3">
+                <BrandLogo size="md" href={null} />
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-danger">
+                    Protected Host Workspace
+                  </p>
+                  <h1 className="font-serif text-xl font-medium text-ink">
+                    {gate.exchangeTitle}
+                  </h1>
+                </div>
+              </div>
+
+              {isAccountGate ? (
+                <div className="mt-4 space-y-3">
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    {gate.kind === "wrongAccount"
+                      ? `This workspace belongs to @${gate.ownerUsername}. Switch accounts to manage it.`
+                      : `Locked to @${gate.ownerUsername} so nobody can open this dashboard just from the URL.`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="btn-tactile inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+                  >
+                    <Lock className="h-4 w-4" />
+                    Sign in as @{gate.ownerUsername}
+                  </button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={(e) => void handleUnlockOrganizer(e)}
+                  className="mt-4 space-y-3"
+                >
+                  <p className="text-xs leading-relaxed text-ink-muted">
+                    {gate.kind === "setupLockRequired"
+                      ? "Protect this room with a host passcode (4+ chars) or link it to your account before opening the dashboard."
+                      : "Enter your host passcode to unlock participant links, rules, and draw controls."}
+                  </p>
+                  <input
+                    type="password"
+                    value={gatePin}
+                    onChange={(e) => {
+                      setGatePin(e.target.value);
+                      setError(null);
+                    }}
+                    placeholder={
+                      gate.kind === "setupLockRequired"
+                        ? "Create host passcode (4+ chars)"
+                        : "Enter host passcode"
+                    }
+                    className="w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+                  />
+                  {error && (
+                    <p className="rounded-lg border border-danger/30 bg-danger-soft/50 px-3 py-2 text-xs text-danger">
+                      {error}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={gateBusy || gatePin.trim().length < 4}
+                    className="btn-tactile inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-55"
+                  >
+                    <Lock className="h-4 w-4" />
+                    {gateBusy
+                      ? "Unlocking…"
+                      : gate.kind === "setupLockRequired"
+                        ? "Lock & open dashboard"
+                        : "Unlock dashboard"}
+                  </button>
+                  {gate.kind === "setupLockRequired" && (
+                    <button
+                      type="button"
+                      disabled={gateBusy}
+                      onClick={() => void handleUnlockOrganizer(undefined, true)}
+                      className="min-h-[40px] w-full rounded-xl border border-black/15 bg-surface px-4 py-2 text-xs font-medium text-ink hover:border-accent/40 hover:text-accent"
+                    >
+                      Or lock to my signed-in account
+                    </button>
+                  )}
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+        <AuthModal
+          open={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={() => {
+            setAuthModalOpen(false);
+            setLoading(true);
+            void loadExchange();
+          }}
+        />
+        <WinterVillageFooter />
+      </div>
+    );
+  }
+
   if (!exchange) {
     return (
       <div className="flex min-h-screen flex-col justify-between bg-surface bg-editorial-grid">
         <div className="mx-auto flex w-full max-w-lg flex-1 items-center justify-center px-4 py-12">
           <div className="w-full rounded-xl border border-black/15 bg-white p-8 text-center">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
               Workspace Not Found
             </p>
             <div className="my-4">
@@ -507,7 +731,7 @@ export function OrganizerDashboard({
 
   return (
     <div
-      className="animate-handoff-in min-h-screen bg-surface pb-28 md:pb-14"
+      className="animate-handoff-in min-h-screen bg-surface bg-editorial-grid pb-28 md:pb-14"
       onTouchStart={(e) => {
         const t = e.touches[0];
         touchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -528,13 +752,14 @@ export function OrganizerDashboard({
       }}
     >
       {/* Sticky Navigation Bar + Collapsing Title (Navigation PDF #9) */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
+      <header className="festive-header sticky top-0 z-30 shadow-md">
+        <HolidayAirmailStripe heightClass="h-[4px]" />
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
               aria-label="Home"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-ink-muted transition-colors hover:text-ink"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F6D686]/45 bg-black/20 text-[#FFF8EC] transition-colors hover:bg-black/35"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -542,15 +767,15 @@ export function OrganizerDashboard({
             <div className="min-w-0">
               {scrolled ? (
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-serif text-base font-medium text-ink">
+                  <span className="truncate font-serif text-base font-medium text-[#FFF8EC]">
                     {exchange.title}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] text-ink-muted">
+                  <span className="shrink-0 font-mono text-xs text-[#F6DF9B]">
                     {exchange.joinCode}
                   </span>
                 </div>
               ) : (
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#F6DF9B]">
                   Organizer Workspace · {exchange.joinCode}
                 </span>
               )}
@@ -591,6 +816,7 @@ export function OrganizerDashboard({
           </div>
         </div>
       </header>
+      <HolidayStringLights className="-mb-2" />
 
       <main className="mx-auto max-w-[1440px] space-y-6 px-4 pt-6 sm:px-6 lg:px-8">
         {/* Editorial Masthead + Operational Readiness Ledger (no puffy card nesting) */}
@@ -616,7 +842,7 @@ export function OrganizerDashboard({
           <div className="grid grid-cols-1 divide-y divide-black/10 border-y border-black/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <div className="flex flex-wrap items-center justify-between gap-2 py-3 sm:pr-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                <p className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
                   Group Code &amp; Invite
                 </p>
                 <p className="mt-0.5 font-mono text-sm font-semibold text-ink">
@@ -639,7 +865,7 @@ export function OrganizerDashboard({
 
             <div className="py-3 sm:px-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+                <p className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
                   Budget &amp; Call Time
                 </p>
                 <button
@@ -672,7 +898,7 @@ export function OrganizerDashboard({
             </div>
 
             <div className="py-3 sm:pl-4">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
+              <p className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
                 Readiness
               </p>
               <p className="mt-0.5 text-sm text-ink">
@@ -697,7 +923,7 @@ export function OrganizerDashboard({
             >
               <div className="flex flex-wrap items-end gap-4">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-ink-muted">
                     Ship By Date
                   </label>
                   <SmoothDatePicker
@@ -707,7 +933,7 @@ export function OrganizerDashboard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  <label className="mb-1.5 block font-mono text-xs uppercase tracking-wider text-ink-muted">
                     Gift Open Date &amp; Time
                   </label>
                   <SmoothDateTimePicker
@@ -777,15 +1003,21 @@ export function OrganizerDashboard({
         {activeTab === "participants" && (
           <section className="space-y-4">
             <OrganizerMissionStrip
+              title={exchange.title}
+              joinCode={exchange.joinCode}
               status={exchange.status}
               feasible={exchange.feasibility.feasible}
               participants={activeParticipants}
               exchangeDate={exchange.exchangeDate}
               exchangeTime={exchange.exchangeTime || "20:00"}
               origin={origin}
+              giftStats={exchange.giftStats}
+              guessStats={exchange.guessStats}
+              revealNightOpen={exchange.revealNightOpen}
+              latestCheer={exchange.cheers[0]}
               onJumpToDraw={() => switchTab("rules")}
-              onCopyAllLinks={handleCopyAllLinks}
-              onCelebrate={() => setConfettiTick((t) => t + 1)}
+              onSendCheer={handleSendCheer}
+              onToggleRevealNight={handleToggleRevealNight}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -838,7 +1070,7 @@ export function OrganizerDashboard({
                   }`}
                 />
                 {searchOpen && (
-                  <kbd className="mr-2.5 shrink-0 rounded border border-black/10 bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-subtle">
+                  <kbd className="mr-2.5 shrink-0 rounded border border-black/10 bg-surface px-1.5 py-0.5 font-mono text-xs text-ink-subtle">
                     /
                   </kbd>
                 )}
@@ -885,6 +1117,20 @@ export function OrganizerDashboard({
               </form>
             )}
 
+            {filteredParticipants.length === 0 && (
+              <div className="rounded-xl border border-dashed border-black/20 bg-white p-8 text-center">
+                <p className="font-serif text-lg font-medium text-ink">
+                  Your gift room is open — waiting for friends to join!
+                </p>
+                <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-ink-muted">
+                  Share your room link or Room Code{" "}
+                  <strong className="font-mono text-ink">{exchange.joinCode}</strong>{" "}
+                  above. Friends enter their own name, city, wishlist, and Vibe
+                  Quiz — or add someone manually using the form right above.
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
               {filteredParticipants.map((p) => {
                 const revealUrl = `${origin}/r/${p.revealToken}`;
@@ -922,13 +1168,13 @@ export function OrganizerDashboard({
                           {p.name}
                         </span>
                         {p.status === "dropped" ? (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-danger">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs text-danger">
                             <span className="h-1.5 w-1.5 rounded-full bg-danger" />
                             Dropped
                           </span>
                         ) : exchange.status === "drawn" ? (
                           <span
-                            className={`inline-flex items-center gap-1.5 font-mono text-[11px] ${
+                            className={`inline-flex items-center gap-1.5 font-mono text-xs ${
                               p.hasRevealed ? "text-accent" : "text-ink-muted"
                             }`}
                           >
@@ -941,23 +1187,46 @@ export function OrganizerDashboard({
                           </span>
                         ) : null}
                         {p.claimedUsername && (
-                          <span className="font-mono text-[11px] text-accent">
+                          <span className="font-mono text-xs text-accent">
                             @{p.claimedUsername}
                           </span>
                         )}
                         {p.hasPin && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-muted">
-                            PIN
+                          confirmResetPinId === p.id ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-gold-soft/80 px-2 py-0.5 font-mono text-xs font-semibold text-ink">
+                              <span>Clear PIN?</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConfirmResetPinId(null);
+                                  void handleResetParticipantPin(p.id, p.name);
+                                }}
+                                className="rounded bg-danger px-1.5 py-0.5 text-xs font-semibold text-white hover:opacity-90"
+                              >
+                                Yes
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmResetPinId(null)}
+                                className="rounded px-1 py-0.5 text-ink-muted hover:text-ink"
+                              >
+                                No
+                              </button>
+                            </span>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() =>
-                                handleResetParticipantPin(p.id, p.name)
-                              }
-                              className="font-medium text-accent hover:underline"
+                              onClick={() => setConfirmResetPinId(p.id)}
+                              title={`Clear ${p.name}'s forgotten 4-digit PIN so they can set a new one`}
+                              className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold-soft/60 px-2 py-0.5 font-mono text-xs font-semibold text-gold transition-colors hover:border-danger/45 hover:bg-danger-soft/60 hover:text-danger"
                             >
-                              (Reset)
+                              <KeyRound className="h-3 w-3" />
+                              <span>PIN locked</span>
+                              <span className="opacity-70">·</span>
+                              <RotateCcw className="h-2.5 w-2.5" />
+                              <span>Clear</span>
                             </button>
-                          </span>
+                          )
                         )}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
@@ -974,11 +1243,21 @@ export function OrganizerDashboard({
                             </>
                           )}
                         </span>
-                        <span className="font-mono text-[11px]">
+                        <span className="font-mono text-xs">
                           {p.wishlistCount} wishlist
                         </span>
+                        {p.hasVibeQuiz && (
+                          <span className="font-mono text-xs text-accent">
+                            Vibe Quiz
+                          </span>
+                        )}
+                        {p.hasEmail && (
+                          <span className="font-mono text-xs">
+                            Alerts on
+                          </span>
+                        )}
                         {p.hasDeliveryInfo && (
-                          <span className="font-mono text-[11px]">
+                          <span className="font-mono text-xs">
                             Address saved
                           </span>
                         )}
@@ -990,25 +1269,64 @@ export function OrganizerDashboard({
                       <div className="flex flex-wrap items-center gap-2">
                         <CopyButton
                           text={revealUrl}
-                          label="Copy invite link"
-                          copiedLabel="Link copied"
+                          label="Copy DM link"
+                          copiedLabel="DM copied"
                         />
-                        <Link
-                          href={`/r/${p.revealToken}`}
+                        <a
+                          href={buildWhatsAppShareUrl(
+                            `Hey ${p.name}! Here is your private Secret Santa link for "${exchange.title}" — keep it secret:\n${revealUrl}`
+                          )}
                           target="_blank"
-                          className="inline-flex min-h-[40px] items-center rounded-lg border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+                          rel="noreferrer"
+                          title={`Send private link to ${p.name} via WhatsApp DM`}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft/50 px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
                         >
-                          Open portal
-                        </Link>
+                          <Share2 className="h-3.5 w-3.5" />
+                          <span>DM</span>
+                        </a>
                         {exchange.status === "draft" ? (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteParticipant(p.id)}
-                            aria-label={`Remove ${p.name}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-subtle transition-colors hover:bg-red-50 hover:text-danger"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          <>
+                            <Link
+                              href={`/r/${p.revealToken}`}
+                              target="_blank"
+                              className="inline-flex min-h-[40px] items-center rounded-lg border border-black/10 px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
+                            >
+                              Preview
+                            </Link>
+                            {confirmRemoveId === p.id ? (
+                              <span className="inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-danger-soft/60 px-2 py-1 text-xs font-medium text-danger">
+                                <span>Remove?</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setConfirmRemoveId(null);
+                                    void handleDeleteParticipant(p.id);
+                                  }}
+                                  className="rounded bg-danger px-2 py-0.5 text-xs font-semibold text-white hover:opacity-90"
+                                >
+                                  Yes
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmRemoveId(null)}
+                                  className="rounded px-1.5 py-0.5 text-ink-muted hover:text-ink"
+                                >
+                                  No
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmRemoveId(p.id)}
+                                title={`Remove ${p.name} before the draw is sealed`}
+                                aria-label={`Remove ${p.name}`}
+                                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-black/10 px-2.5 py-1.5 text-xs font-medium text-ink-subtle transition-colors hover:border-danger/35 hover:bg-danger-soft/50 hover:text-danger"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                <span className="hidden sm:inline">Remove</span>
+                              </button>
+                            )}
+                          </>
                         ) : (
                           <button
                             type="button"
@@ -1088,8 +1406,8 @@ export function OrganizerDashboard({
               {exchange.status === "draft" ? (
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/5 pt-4">
                   <p className="max-w-md text-xs text-ink-muted">
-                    Assignments are sealed with AES-256-GCM. Press and hold to
-                    lock rules and run the blind draw.
+                    Every match is sealed privately — even you as the host
+                    cannot peek. Press and hold to lock rules and pair everyone.
                   </p>
                   <HoldToConfirmButton
                     label="Hold to lock & run blind draw"
@@ -1287,13 +1605,13 @@ export function OrganizerDashboard({
                 <Lock className="mt-0.5 h-5 w-5 text-accent" />
                 <div>
                   <h3 className="text-sm font-semibold text-ink">
-                    Organizer-Blind Privacy Model
+                    Host-Blind Privacy Guarantee
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    Every assignment is sealed server-side with AES-256-GCM.
-                    Organizer API responses strip all assignments, shipping
-                    addresses, wishlists, and chat messages. Participants can
-                    also claim their link with a personal account or 4-digit PIN.
+                    Every match is encrypted privately on the server. The host
+                    dashboard never displays matches, shipping addresses,
+                    emails, wishlists, or chat messages — and friends can add a
+                    4-digit PIN or sign in to lock their link.
                   </p>
                 </div>
               </div>
@@ -1320,7 +1638,7 @@ export function OrganizerDashboard({
                         <span className="font-semibold text-ink">
                           {ev.droppedParticipantName} dropped out
                         </span>
-                        <span className="font-mono text-[11px] text-accent">
+                        <span className="font-mono text-xs text-accent">
                           {ev.strategy}
                         </span>
                       </div>

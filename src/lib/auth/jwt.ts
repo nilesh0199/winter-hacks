@@ -74,13 +74,23 @@ export async function getSessionUser(
   }
 }
 
-export function attachSessionCookie(res: NextResponse, token: string): void {
+export function attachSessionCookie(
+  res: NextResponse,
+  token: string,
+  req?: NextRequest
+): void {
+  const isProd = process.env.NODE_ENV === "production";
+  const proto = req?.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const host = (req?.headers.get("host") || req?.nextUrl.hostname || "").split(":")[0].toLowerCase();
+  const isLocalHttp =
+    req && proto !== "https" && req.nextUrl.protocol !== "https:" &&
+    (host === "localhost" || host === "127.0.0.1" || host === "::1");
   res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
-    secure: process.env.NODE_ENV === "production",
+    secure: isProd && !isLocalHttp,
   });
 }
 

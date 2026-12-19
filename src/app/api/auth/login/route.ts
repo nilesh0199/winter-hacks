@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
         authProvider: user.authProvider,
       },
     });
-    attachSessionCookie(res, jwt);
+    attachSessionCookie(res, jwt, req);
     return res;
   } catch {
     return NextResponse.json(

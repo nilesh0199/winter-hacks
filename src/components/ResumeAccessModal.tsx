@@ -93,7 +93,7 @@ export function ResumeAccessModal({
       <div className="space-y-4">
         {recent.length > 0 && (
           <div className="rounded-xl border border-black/10 bg-surface p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Recent on this browser
             </p>
             <div className="mt-2 space-y-1.5">
@@ -109,7 +109,7 @@ export function ResumeAccessModal({
                 >
                   <div className="min-w-0">
                     <p className="truncate font-medium text-ink">{item.title}</p>
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-xs text-ink-muted">
                       {item.role === "organizer" ? "Organizer" : "Participant"}
                       {item.joinCode ? ` · ${item.joinCode}` : ""}
                     </p>
@@ -201,7 +201,7 @@ export function ResumeAccessModal({
               type="text"
               value={codeOrUrl}
               onChange={(e) => setCodeOrUrl(e.target.value)}
-              placeholder="Paste /join/…, /r/…, /e/… link, token, or Group Code"
+              placeholder="Paste your invite link or group code (e.g. GIFT-4821)"
               className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
             />
           )}

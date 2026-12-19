@@ -89,7 +89,7 @@ export function OriginMenu({
                 <div>
                   <p className="text-xs font-medium text-ink">{action.label}</p>
                   {action.description && (
-                    <p className="text-[11px] text-ink-muted">
+                    <p className="text-xs text-ink-muted">
                       {action.description}
                     </p>
                   )}

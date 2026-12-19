@@ -111,21 +111,21 @@ export function RealSnowCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // Sky gradient calibrated to deep pine night or crisp frosted winter-slate morning
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      // Sky gradient calibrated to the landing hero's Twilight Alpine Village sky
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       if (night) {
-        bgGrad.addColorStop(0, "#0A1510");
-        bgGrad.addColorStop(0.55, "#0E1C16");
-        bgGrad.addColorStop(1, "#152B21");
+        bgGrad.addColorStop(0, "#0D0F2E");
+        bgGrad.addColorStop(0.55, "#1E1C52");
+        bgGrad.addColorStop(1, "#421C44");
       } else {
-        bgGrad.addColorStop(0, "#3D5A68");
-        bgGrad.addColorStop(0.55, "#537382");
-        bgGrad.addColorStop(1, "#6E8F9D");
+        bgGrad.addColorStop(0, "#434796");
+        bgGrad.addColorStop(0.52, "#7C6BB8");
+        bgGrad.addColorStop(1, "#C982AD");
       }
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Ambient radial winter glow behind snow (subtle so flakes pop cleanly)
+      // Ambient radial winter glow behind snow (matches twilight moonlight / sunset rose)
       const glowGrad = ctx.createRadialGradient(
         width * 0.5,
         height * 0.24,
@@ -135,12 +135,12 @@ export function RealSnowCanvas({
         width * 0.65
       );
       if (night) {
-        glowGrad.addColorStop(0, "rgba(214, 232, 220, 0.13)");
-        glowGrad.addColorStop(0.5, "rgba(20, 83, 45, 0.14)");
+        glowGrad.addColorStop(0, "rgba(165, 180, 252, 0.16)");
+        glowGrad.addColorStop(0.5, "rgba(124, 74, 224, 0.12)");
         glowGrad.addColorStop(1, "transparent");
       } else {
-        glowGrad.addColorStop(0, "rgba(226, 240, 247, 0.22)");
-        glowGrad.addColorStop(0.55, "rgba(186, 214, 226, 0.10)");
+        glowGrad.addColorStop(0, "rgba(255, 232, 244, 0.24)");
+        glowGrad.addColorStop(0.55, "rgba(246, 202, 104, 0.10)");
         glowGrad.addColorStop(1, "transparent");
       }
       ctx.fillStyle = glowGrad;
@@ -301,8 +301,8 @@ export function RealSnowCanvas({
         width: "100%",
         height: "100%",
         background: night
-          ? "linear-gradient(180deg, #0A1510 0%, #0E1C16 55%, #152B21 100%)"
-          : "linear-gradient(180deg, #3D5A68 0%, #537382 55%, #6E8F9D 100%)",
+          ? "linear-gradient(125deg, #0D0F2E 0%, #1E1C52 54%, #421C44 100%)"
+          : "linear-gradient(125deg, #434796 0%, #7C6BB8 52%, #C982AD 100%)",
       }}
     />
   );

@@ -1,3 +1,5 @@
+import type { GiftJourneyStep } from "./festive";
+
 export interface UserAccount {
   id: string;
   username: string;
@@ -36,6 +38,18 @@ export interface Participant {
   deliveryAddress?: string;
   deliveryNotes?: string;
   preferences?: string;
+  /** Optional private email for anonymous chat, gift-status & cheer alerts */
+  email?: string;
+  /** 5 quick "This or That" preference answers for smarter Gift Fit scoring */
+  vibeQuiz?: Record<string, string>;
+  /** Anonymous gift prep progress shared with recipient ("picked" | "ordered" | "wrapped" | "dispatched") */
+  giftStatus?: GiftJourneyStep;
+  giftNote?: string;
+  giftStatusUpdatedAt?: string;
+  /** Playful anonymous winter codename shown in Gift Chat */
+  santaCodename?: string;
+  /** Participant's guess of who drew them (revealed only on Reveal Night) */
+  santaGuessParticipantId?: string;
   updatedAt: string;
 }
 
@@ -73,6 +87,14 @@ export interface AnonymousMessage {
   /** "santa" = sent by the Secret Santa to their recipient; "recipient" = reply from recipient */
   senderRole: "santa" | "recipient";
   body: string;
+  reaction?: string;
+  createdAt: string;
+}
+
+export interface GroupCheer {
+  id: string;
+  message: string;
+  fromLabel: string;
   createdAt: string;
 }
 
@@ -103,6 +125,8 @@ export interface Exchange {
   sealedAssignments: SealedAssignment[];
   repairHistory: RepairEvent[];
   messages: AnonymousMessage[];
+  cheers?: GroupCheer[];
+  revealNightOpen?: boolean;
   createdAt: string;
   drawnAt?: string;
 }

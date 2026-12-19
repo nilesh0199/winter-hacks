@@ -261,12 +261,12 @@ export function AlgorithmSandbox() {
           />
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+        <div className="grid items-stretch gap-6 lg:grid-cols-[1.15fr_1fr]">
           {/* SVG Directed Cycle Visualizer */}
           <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-card">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-ink">{state.title}</h2>
-              <div className="flex items-center gap-3 text-[11px] text-ink-muted">
+              <div className="flex items-center gap-3 text-xs text-ink-muted">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-4 rounded bg-ink/40" /> Preserved
                 </span>
@@ -302,7 +302,7 @@ export function AlgorithmSandbox() {
                   markerHeight="6"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#14532D" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#242A68" />
                 </marker>
               </defs>
 
@@ -327,7 +327,7 @@ export function AlgorithmSandbox() {
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke={isRepaired ? "#14532D" : "#A8A29E"}
+                    stroke={isRepaired ? "#242A68" : "#94A3B8"}
                     strokeWidth={isRepaired ? 2.6 : 1.6}
                     className={isRepaired ? "animate-cycle-flow" : ""}
                     markerEnd={
@@ -379,8 +379,8 @@ export function AlgorithmSandbox() {
           </div>
 
           {/* Interactive Controls & Trace */}
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-black/10 bg-white p-5 shadow-card">
+          <div className="flex flex-col gap-4">
+            <div className="flex-1 rounded-2xl border border-black/10 bg-white p-5 shadow-card">
               <h3 className="text-sm font-semibold text-ink">
                 Feasibility &amp; Repair Inspector
               </h3>
@@ -428,7 +428,7 @@ export function AlgorithmSandbox() {
               )}
             </div>
 
-            {repairNote && (
+            {repairNote ? (
               <div className="rounded-2xl border border-accent/25 bg-white p-5 shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-accent">
@@ -436,12 +436,23 @@ export function AlgorithmSandbox() {
                     Repair Outcome
                   </span>
                   {repairStrategy && (
-                    <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 font-mono text-[11px] text-ink-muted">
+                    <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 font-mono text-xs text-ink-muted">
                       {repairStrategy}
                     </span>
                   )}
                 </div>
                 <p className="mt-2 text-sm text-ink">{repairNote}</p>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-black/10 bg-surface-subtle/55 p-5 text-xs leading-relaxed text-ink-muted">
+                <p className="font-mono font-semibold uppercase tracking-wider text-ink">
+                  How to test it
+                </p>
+                <p className="mt-1.5">
+                  Tap any guest button above — or click a circle right on the
+                  graph — to watch the draw repair itself while keeping as many
+                  existing pairs untouched as possible.
+                </p>
               </div>
             )}
           </div>

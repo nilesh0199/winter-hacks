@@ -106,6 +106,6 @@ export async function GET(req: NextRequest) {
   res.cookies.delete("sss_cognito_state");
   res.cookies.delete("sss_cognito_verifier");
   res.cookies.delete("sss_cognito_return");
-  attachSessionCookie(res, jwt);
+  attachSessionCookie(res, jwt, req);
   return res;
 }

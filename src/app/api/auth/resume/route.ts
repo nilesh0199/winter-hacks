@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  attachOrganizerUnlockCookie,
+  attachRevealUnlockCookie,
+} from "@/lib/auth/accessCookies";
 import { getSessionUser } from "@/lib/auth/jwt";
+import {
+  clearFailedAttempts,
+  getClientKey,
+  isRateLimited,
+  recordFailedAttempt,
+} from "@/lib/auth/rateLimit";
 import { verifyPin } from "@/lib/crypto/seal";
 import { storage } from "@/lib/storage/fileStore";
 
@@ -87,30 +97,57 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.mode === "organizer") {
+      if (exchange.ownerUserId) {
+        const session = await getSessionUser(req);
+        if (!session || session.userId !== exchange.ownerUserId) {
+          return NextResponse.json(
+            {
+              error: `This dashboard is locked to @${exchange.ownerUsername || "the host"}. Sign in first.`,
+            },
+            { status: 403 }
+          );
+        }
+        return NextResponse.json({
+          redirectTo: `/e/${exchange.organizerCode}`,
+          role: "organizer",
+          title: exchange.title,
+        });
+      }
       if (!exchange.organizerPinHash) {
         return NextResponse.json(
           {
             error:
-              "This exchange does not have an organizer recovery passcode set. Use your saved organizer link or Recent Exchanges list.",
+              "This exchange does not have a host passcode set. Use your saved organizer link to set one and lock it.",
           },
           { status: 403 }
         );
       }
+      const rateKey = getClientKey(req, `org:${exchange.id}`);
+      if (isRateLimited(rateKey)) {
+        return NextResponse.json(
+          { error: "Too many wrong passcodes. Wait 5 minutes and try again." },
+          { status: 429 }
+        );
+      }
       const pin = (body.organizerPin ?? "").trim();
       if (!pin || !verifyPin(pin, exchange.id, exchange.organizerPinHash)) {
+        recordFailedAttempt(rateKey);
         return NextResponse.json(
           { error: "Incorrect organizer recovery passcode." },
           { status: 401 }
         );
       }
-      return NextResponse.json({
+      clearFailedAttempts(rateKey);
+      const res = NextResponse.json({
         redirectTo: `/e/${exchange.organizerCode}`,
         role: "organizer",
         title: exchange.title,
       });
+      attachOrganizerUnlockCookie(res, req, exchange.id, exchange.organizerPinHash);
+      return res;
     }
 
-    // Participant fallback login by Group Code + Name (+ optional personal PIN if set)
+    // Participant fallback login by Group Code + Name (+ strict PIN/account check)
     const nameQuery = (body.participantName ?? "").trim().toLowerCase();
     if (!nameQuery) {
       return NextResponse.json(
@@ -142,6 +179,16 @@ export async function POST(req: NextRequest) {
         );
       }
     } else if (participant.pinHash) {
+      const rateKey = getClientKey(req, `rev:${participant.id}`);
+      if (isRateLimited(rateKey)) {
+        return NextResponse.json(
+          {
+            pinRequired: true,
+            error: "Too many wrong PINs. Wait 5 minutes or ask your host to clear it.",
+          },
+          { status: 429 }
+        );
+      }
       const pin = (body.participantPin ?? "").trim();
       if (!pin) {
         return NextResponse.json(
@@ -153,11 +200,28 @@ export async function POST(req: NextRequest) {
         );
       }
       if (!verifyPin(pin, participant.id, participant.pinHash)) {
+        recordFailedAttempt(rateKey);
         return NextResponse.json(
           { pinRequired: true, error: "Incorrect personal PIN." },
           { status: 401 }
         );
       }
+      clearFailedAttempts(rateKey);
+      const res = NextResponse.json({
+        redirectTo: `/r/${participant.revealToken}`,
+        role: "participant",
+        title: exchange.title,
+      });
+      attachRevealUnlockCookie(res, req, participant.id, participant.pinHash);
+      return res;
+    } else {
+      return NextResponse.json(
+        {
+          error:
+            "This portal isn't locked yet. Open it through the invite link and set a 4-digit PIN first.",
+        },
+        { status: 401 }
+      );
     }
 
     return NextResponse.json({

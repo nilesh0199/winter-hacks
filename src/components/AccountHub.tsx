@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, Lock, LogOut, ShieldCheck, User } from "lucide
 import { formatBudget } from "@/lib/currencies";
 import { AuthModal, type AuthUserSummary } from "./AuthModal";
 import { BrandLogo } from "./ui/BrandLogo";
+import { HolidayAirmailStripe, HolidayStringLights } from "./ui/HolidayMotifs";
 import { AccountSkeleton } from "./ui/SkeletonCard";
 import { ThemeToggle } from "./ui/ThemeToggle";
 import { WinterVillageFooter } from "./ui/WinterVillageFooter";
@@ -19,6 +20,9 @@ interface AccountMeResponse {
     organizerCode: string;
     status: "draft" | "drawn";
     activeCount: number;
+    revealedCount?: number;
+    wishlistCount?: number;
+    revealNightOpen?: boolean;
     budgetAmount: number;
     currency: string;
   }>;
@@ -30,6 +34,9 @@ interface AccountMeResponse {
     participantName: string;
     revealToken: string;
     hasRevealed: boolean;
+    hasGiftStatus?: boolean;
+    revealNightOpen?: boolean;
+    latestCheer?: string | null;
     budgetAmount: number;
     currency: string;
   }>;
@@ -75,18 +82,19 @@ export function AccountHub() {
 
   return (
     <div className="animate-handoff-in min-h-screen bg-surface bg-editorial-grid">
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-surface/90 backdrop-blur-md">
+      <header className="festive-header sticky top-0 z-30 shadow-md">
+        <HolidayAirmailStripe heightClass="h-[4px]" />
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Link
               href="/"
               aria-label="Home"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-ink-muted hover:text-ink"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F6D686]/45 bg-black/20 text-[#FFF8EC] hover:bg-black/35"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <BrandLogo size="md" />
-            <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
+            <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#F6DF9B]">
               Account &amp; Privacy Hub
             </span>
           </div>
@@ -106,6 +114,7 @@ export function AccountHub() {
           </div>
         </div>
       </header>
+      <HolidayStringLights className="-mb-2" />
 
       <main className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {!data?.user ? (
@@ -116,10 +125,10 @@ export function AccountHub() {
             <h1 className="mt-4 font-serif text-3xl font-medium text-ink">
               Sign in to manage your exchanges
             </h1>
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-ink-muted">
-              Use a username &amp; password (no email needed) or Google via
-              Amazon Cognito. Claimed Secret Santa portals are cryptographically
-              locked to your JWT session so even the organizer cannot peek.
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
+              Sign in with a username &amp; password (no email needed) or Google
+              to keep your exchanges together and your private portals locked to
+              your account.
             </p>
             <button
               type="button"
@@ -132,13 +141,13 @@ export function AccountHub() {
         ) : (
           <>
             <section className="border-b border-black/10 pb-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
                 Signed in via{" "}
                 {data.user.authProvider === "cognito-google" ||
                 data.user.authProvider === "google"
-                  ? "Google (AWS Cognito)"
+                  ? "Google"
                   : "Username & Password"}{" "}
-                · HttpOnly JWT
+                · Private Account
               </p>
               <h1 className="mt-1 font-serif text-3xl font-medium text-ink sm:text-4xl">
                 {data.user.displayName}{" "}
@@ -177,9 +186,13 @@ export function AccountHub() {
                       <div>
                         <p className="text-base font-medium text-ink">{ex.title}</p>
                         <p className="mt-0.5 font-mono text-xs text-ink-muted">
-                          {ex.joinCode} · {ex.activeCount} active ·{" "}
+                          {ex.joinCode} · {ex.activeCount} joined ·{" "}
                           {formatBudget(ex.budgetAmount, ex.currency)} ·{" "}
-                          {ex.status === "drawn" ? "DRAW SEALED" : "DRAFT"}
+                          {ex.status === "drawn"
+                            ? ex.revealNightOpen
+                              ? "REVEAL NIGHT LIVE"
+                              : `${ex.revealedCount ?? 0}/${ex.activeCount} unwrapped`
+                            : `${ex.wishlistCount ?? 0} wishlists`}
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
@@ -224,12 +237,21 @@ export function AccountHub() {
                         <p className="mt-0.5 inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted">
                           <Lock className="h-3 w-3 text-accent" />
                           Locked to @{data.user?.username} ·{" "}
-                          {item.status === "drawn"
-                            ? item.hasRevealed
-                              ? "Revealed"
-                              : "Ready to unwrap"
-                            : "Waiting for draw"}
+                          {item.revealNightOpen
+                            ? "Reveal Night unlocked!"
+                            : item.status === "drawn"
+                              ? item.hasRevealed
+                                ? item.hasGiftStatus
+                                  ? "Gift stamped"
+                                  : "Opened"
+                                : "Envelope waiting"
+                              : "Waiting for draw"}
                         </p>
+                        {item.latestCheer && (
+                          <p className="mt-1 truncate text-xs text-accent">
+                            Cheer: &ldquo;{item.latestCheer}&rdquo;
+                          </p>
+                        )}
                       </div>
                       <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
                         Open portal

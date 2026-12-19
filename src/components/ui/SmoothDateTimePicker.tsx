@@ -429,7 +429,7 @@ export function SmoothDateTimePicker({
 
                       {dateSubView === "days" ? (
                         <div>
-                          <div className="mb-1.5 grid grid-cols-7 text-center font-mono text-[10px] font-medium text-ink-subtle dark:text-white/40">
+                          <div className="mb-1.5 grid grid-cols-7 text-center font-mono text-xs font-medium text-ink-subtle dark:text-white/40">
                             {WEEKDAYS.map((d, i) => (
                               <span key={`${d}-${i}`}>{d}</span>
                             ))}
@@ -564,7 +564,7 @@ export function SmoothDateTimePicker({
                                 onTimeChange?.(slot.value);
                                 setActivePanel(null);
                               }}
-                              className={`h-8 rounded-lg font-mono text-[11px] font-medium transition-all active:scale-95 ${
+                              className={`h-8 rounded-lg font-mono text-xs font-medium transition-all active:scale-95 ${
                                 active
                                   ? "bg-accent font-semibold text-white ring-1 ring-accent dark:bg-[#1F4A35] dark:text-[#F4F1EA] dark:ring-[#6EE7B7]/40"
                                   : "text-ink hover:bg-surface-subtle dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
@@ -578,7 +578,7 @@ export function SmoothDateTimePicker({
 
                       {/* Morning / Evening Window Switch */}
                       <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-2.5 dark:border-white/10">
-                        <div className="inline-flex rounded-lg bg-surface-subtle p-0.5 font-mono text-[10px] dark:bg-[#1A2D24]">
+                        <div className="inline-flex rounded-lg bg-surface-subtle p-0.5 font-mono text-xs dark:bg-[#1A2D24]">
                           <button
                             type="button"
                             onClick={() => setSlotWindow("day")}
@@ -605,7 +605,7 @@ export function SmoothDateTimePicker({
                         <button
                           type="button"
                           onClick={() => setActivePanel(null)}
-                          className="font-mono text-[11px] text-ink-muted hover:text-ink dark:text-white/60 dark:hover:text-white"
+                          className="font-mono text-xs text-ink-muted hover:text-ink dark:text-white/60 dark:hover:text-white"
                         >
                           Close
                         </button>

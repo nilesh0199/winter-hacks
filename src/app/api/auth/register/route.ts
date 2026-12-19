@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-    attachSessionCookie(res, jwt);
+    attachSessionCookie(res, jwt, req);
     return res;
   } catch {
     return NextResponse.json(

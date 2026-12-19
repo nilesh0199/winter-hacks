@@ -10,6 +10,7 @@ build/
 
 # Local persistence & environment
 .data/
+data/notifications-outbox.json
 .audit/
 .env
 .env.local

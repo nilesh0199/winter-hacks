@@ -13,25 +13,25 @@ import { RealSnowCanvas } from "./RealSnowCanvas";
  * cursor-draft snowfall canvas, synced site-wide Day/Night toggle,
  * editorial wordmark, and Team Bugging Bad stationery colophon.
  */
-export function WinterVillageFooter() {
+export function WinterVillageFooter({ noTopMargin = false }: { noTopMargin?: boolean } = {}) {
   const [theme, , toggleTheme] = useSiteTheme();
   const night = theme === "dark";
 
-  const groundBg = night ? "#12241C" : "#F8F6F2";
-  const wordmarkColor = night ? "#F8F6F2" : "#161615";
-  const subTextColor = night ? "rgba(248,246,242,0.70)" : "rgba(22,22,21,0.64)";
-  const skyTextColor = "rgba(248,246,242,0.90)";
+  const groundBg = night ? "#0B0E24" : "#FAF9FF";
+  const wordmarkColor = night ? "#F6F5FC" : "#16163B";
+  const subTextColor = night ? "rgba(232,234,252,0.78)" : "rgba(22,22,59,0.72)";
+  const skyTextColor = "rgba(255,249,245,0.95)";
 
   return (
-    <footer className="mt-16 border-t border-black/10">
+    <footer className={`${noTopMargin ? "" : "mt-16 "}border-t border-gold/25`}>
       <div className="relative overflow-hidden">
-        {/* Interactive multi-layer bokeh snowfall field */}
+        {/* Interactive multi-layer bokeh snowfall field matching hero twilight alpine sky */}
         <div
           className="relative h-44 w-full overflow-hidden sm:h-52"
           style={{
             background: night
-              ? "linear-gradient(180deg, #0A1510 0%, #0E1C16 55%, #152B21 100%)"
-              : "linear-gradient(180deg, #3D5A68 0%, #537382 55%, #6E8F9D 100%)",
+              ? "linear-gradient(125deg, #0D0F2E 0%, #1E1C52 54%, #421C44 100%)"
+              : "linear-gradient(125deg, #434796 0%, #7C6BB8 52%, #C982AD 100%)",
           }}
         >
           <div className="absolute inset-0">
@@ -47,8 +47,8 @@ export function WinterVillageFooter() {
           >
             <path
               d="M0 32 C 260 4, 520 42, 820 18 C 1080 0, 1280 34, 1440 16 L 1440 44 L 0 44 Z"
-              fill={night ? "#152920" : "#CFDDE3"}
-              opacity="0.82"
+              fill={night ? "#1C2150" : "#DCDCF4"}
+              opacity="0.88"
             />
             <path
               d="M0 38 C 320 18, 640 42, 980 24 C 1180 14, 1340 30, 1440 24 L 1440 44 L 0 44 Z"
@@ -61,13 +61,13 @@ export function WinterVillageFooter() {
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <span
-                  className="block font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-300"
+                  className="block font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-300"
                   style={{ color: skyTextColor }}
                 >
                   {night ? "Cozy Eve · Winter Valley" : "Crisp Morning · Winter Valley"}
                 </span>
                 <span
-                  className="hidden font-mono text-[10px] opacity-80 sm:block"
+                  className="hidden font-mono text-xs opacity-80 sm:block"
                   style={{ color: skyTextColor }}
                 >
                   Move cursor across the sky to stir the snowfall
@@ -81,7 +81,7 @@ export function WinterVillageFooter() {
                 aria-label="Toggle site dark and light mode"
                 whileTap={{ scale: 0.94 }}
                 onClick={toggleTheme}
-                className={`pointer-events-auto inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[11px] font-medium transition-colors duration-200 ${
+                className={`pointer-events-auto inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-200 ${
                   night
                     ? "border-white/20 bg-white/10 text-white hover:bg-white/15"
                     : "border-black/15 bg-white/90 text-ink shadow-xs hover:bg-white"
@@ -117,21 +117,38 @@ export function WinterVillageFooter() {
               </motion.button>
             </div>
 
-            {/* Subtle horizon caption floating near bottom ridge */}
-            <div className="flex items-end justify-between">
+            {/* Subtle horizon caption + studio 3D winter figurines */}
+            <div className="flex items-end justify-between gap-2 sm:gap-4">
               <span
-                className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-85"
+                className="min-w-0 font-mono text-[11px] uppercase leading-tight tracking-[0.1em] opacity-90 sm:text-xs sm:tracking-[0.14em]"
                 style={{ color: skyTextColor }}
               >
                 Organizer-blind sealed dispatch
               </span>
+              <div className="flex shrink-0 items-end gap-1.5 sm:gap-2.5" aria-hidden="true">
+                <img
+                  src="/festive/hero-santa.png"
+                  alt=""
+                  className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FCE6A6]/75 shadow-lg sm:h-12 sm:w-12"
+                />
+                <img
+                  src="/festive/hero-gift.png"
+                  alt=""
+                  className="h-8 w-8 rounded-full object-cover ring-2 ring-[#FCE6A6]/70 shadow-lg sm:h-10 sm:w-10"
+                />
+                <img
+                  src="/festive/hero-snowman.png"
+                  alt=""
+                  className="h-8 w-8 rounded-full object-cover ring-2 ring-[#FCE6A6]/75 shadow-lg sm:h-11 sm:w-11"
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Ground strip with bold editorial Wordmark Cutout + Bugging Bad Colophon */}
         <div
-          className="border-t border-black/10 px-4 py-6 transition-colors duration-500 sm:px-6 lg:px-8"
+          className="border-t border-black/10 px-4 py-6 dark:border-white/10 sm:px-6 lg:px-8"
           style={{ backgroundColor: groundBg }}
         >
           <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -142,13 +159,13 @@ export function WinterVillageFooter() {
               <BrandLogo size="lg" href={null} />
               <div>
                 <p
-                  className="font-serif text-2xl font-medium tracking-[-0.02em] transition-colors duration-300 group-hover:underline sm:text-3xl"
+                  className="font-serif text-2xl font-medium tracking-[-0.02em] group-hover:underline sm:text-3xl"
                   style={{ color: wordmarkColor }}
                 >
                   Secret Santa, Sorted
                 </p>
                 <p
-                  className="mt-1 font-mono text-[11px]"
+                  className="mt-1 font-mono text-xs"
                   style={{ color: subTextColor }}
                 >
                   Constraint-aware · Organizer-blind · Zero-waste gifting
@@ -160,7 +177,7 @@ export function WinterVillageFooter() {
               className="flex flex-wrap items-center gap-4 font-mono text-xs"
               style={{ color: subTextColor }}
             >
-              <Link href="/" className="hover:underline">
+              <Link href="/create" className="hover:underline">
                 New Exchange
               </Link>
               <Link href="/demo" className="hover:underline">
@@ -178,7 +195,7 @@ export function WinterVillageFooter() {
           </div>
 
           <div
-            className={`mx-auto mt-5 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-[11px] transition-colors duration-300 ${
+            className={`mx-auto mt-5 flex max-w-[1440px] flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-xs ${
               night ? "border-white/10" : "border-black/10"
             }`}
             style={{ color: subTextColor }}

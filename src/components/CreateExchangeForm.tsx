@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   ChevronDown,
-  Globe2,
+  Link2,
   Plus,
   RefreshCw,
   Repeat,
   Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -18,13 +20,21 @@ import {
   DEFAULT_TIMEZONE,
   formatBudget,
   formatDateShort,
+  getDefaultExchangeDates,
   getTimezoneOption,
   SUPPORTED_CURRENCIES,
   TIMEZONE_OPTIONS,
   validateExchangeDates,
 } from "@/lib/currencies";
 import { saveRecentExchange } from "@/lib/recentExchanges";
-import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
+import {
+  FestiveLottieSticker,
+  HangingBellWrap,
+} from "./ui/HolidayDecorations";
+import {
+  HolidayAirmailStripe,
+  HolidayPostmark,
+} from "./ui/HolidayMotifs";
 import {
   formatTime12Short,
   SmoothDatePicker,
@@ -38,95 +48,84 @@ interface DraftPerson {
   timezone: string;
 }
 
-const TEMPLATES: Array<{
-  id: string;
-  label: string;
-  title: string;
-  budget: string;
-  currency: string;
-  people: DraftPerson[];
-}> = [
+const ROOM_PRESETS = [
   {
-    id: "remote-6",
-    label: "Remote Team (6)",
-    title: "Remote Winter Gift Exchange",
-    budget: "1000",
-    currency: "INR",
-    people: [
-      { name: "Aarav", city: "Bengaluru", timezone: "Asia/Kolkata" },
-      { name: "Diya", city: "Mumbai", timezone: "Asia/Kolkata" },
-      { name: "Rohan", city: "Delhi NCR", timezone: "Asia/Kolkata" },
-      { name: "Maya", city: "Dubai", timezone: "Asia/Dubai" },
-      { name: "Liam", city: "London", timezone: "Europe/London" },
-      { name: "Ananya", city: "Toronto", timezone: "America/Toronto" },
-    ],
-  },
-  {
-    id: "friends-5",
-    label: "Friends (5)",
+    id: "friends",
+    label: "College Friends",
     title: "College Friends Secret Santa",
     budget: "750",
-    currency: "INR",
-    people: [
-      { name: "Kabir", city: "Pune", timezone: "Asia/Kolkata" },
-      { name: "Meera", city: "Bengaluru", timezone: "Asia/Kolkata" },
-      { name: "Zoya", city: "Hyderabad", timezone: "Asia/Kolkata" },
-      { name: "Dev", city: "Mumbai", timezone: "Asia/Kolkata" },
-      { name: "Ishaan", city: "Singapore", timezone: "Asia/Singapore" },
-    ],
+    description: "Drop your wishlist & Vibe Quiz before we seal the draw!",
   },
   {
-    id: "family-4",
-    label: "Family (4)",
-    title: "Year-End Family Exchange",
+    id: "office",
+    label: "Remote Team",
+    title: "Winter Team Gift Exchange",
+    budget: "1000",
+    description: "Across cities — share your shipping details privately.",
+  },
+  {
+    id: "family",
+    label: "Family Circle",
+    title: "Year-End Family Secret Santa",
     budget: "1500",
-    currency: "INR",
-    people: [
-      { name: "Nisha", city: "Jaipur", timezone: "Asia/Kolkata" },
-      { name: "Arjun", city: "Bengaluru", timezone: "Asia/Kolkata" },
-      { name: "Priya", city: "London", timezone: "Europe/London" },
-      { name: "Vikram", city: "New York", timezone: "America/New_York" },
-    ],
+    description: "No direct swaps, zero gift waste, everyone joins via link.",
   },
 ];
 
+type WizardStep = 1 | 2 | 3;
+
 export function CreateExchangeForm() {
   const router = useRouter();
+  const initialDates = useMemo(() => getDefaultExchangeDates(), []);
+
+  const [step, setStep] = useState<WizardStep>(1);
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [budgetAmount, setBudgetAmount] = useState("1000");
   const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
-  const [shippingDeadline, setShippingDeadline] = useState("2026-12-15");
-  const [exchangeDate, setExchangeDate] = useState("2026-12-25");
+  const [shippingDeadline, setShippingDeadline] = useState(
+    initialDates.shippingDeadline
+  );
+  const [exchangeDate, setExchangeDate] = useState(initialDates.exchangeDate);
   const [exchangeTime, setExchangeTime] = useState("20:00");
   const [hostTimezone, setHostTimezone] = useState(DEFAULT_TIMEZONE);
   const [minCycleLength, setMinCycleLength] = useState<2 | 3>(3);
   const [organizerPin, setOrganizerPin] = useState("");
-  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [signedInUser, setSignedInUser] = useState<string | null>(null);
 
-  const [participants, setParticipants] = useState<DraftPerson[]>([
-    { name: "Aarav", city: "Bengaluru", timezone: DEFAULT_TIMEZONE },
-    { name: "Diya", city: "Mumbai", timezone: DEFAULT_TIMEZONE },
-    { name: "Liam", city: "London", timezone: "Europe/London" },
-  ]);
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user?.username) setSignedInUser(d.user.username);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  // Room-first: starts empty so friends self-join via the shared link!
+  const [showManualAdd, setShowManualAdd] = useState(false);
+  const [participants, setParticipants] = useState<DraftPerson[]>([]);
   const [nameDraft, setNameDraft] = useState("");
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function applyTemplate(tpl: (typeof TEMPLATES)[number]) {
-    setTitle(tpl.title);
-    setBudgetAmount(tpl.budget);
-    setCurrency(tpl.currency);
-    setHostTimezone("Asia/Kolkata");
-    setMinCycleLength(3);
-    setParticipants(tpl.people);
-    setEditingIndex(null);
+  function applyPreset(preset: (typeof ROOM_PRESETS)[number]) {
+    setTitle(preset.title);
+    setDescription(preset.description);
+    setBudgetAmount(preset.budget);
+    setCurrency("INR");
     setError(null);
   }
 
-  function addChipPerson() {
+  function addManualPerson() {
     const trimmed = nameDraft.trim();
     if (!trimmed) return;
+    if (
+      participants.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())
+    ) {
+      setNameDraft("");
+      return;
+    }
     setParticipants((prev) => [
       ...prev,
       { name: trimmed, city: "", timezone: hostTimezone },
@@ -137,36 +136,54 @@ export function CreateExchangeForm() {
 
   function removePerson(index: number) {
     setParticipants((prev) => prev.filter((_, i) => i !== index));
-    if (editingIndex === index) setEditingIndex(null);
-    else if (editingIndex !== null && editingIndex > index) {
-      setEditingIndex(editingIndex - 1);
-    }
   }
 
-  function updatePerson(index: number, patch: Partial<DraftPerson>) {
-    setParticipants((prev) =>
-      prev.map((row, i) => (i === index ? { ...row, ...patch } : row))
-    );
-  }
+  const scheduleDateError = validateExchangeDates(
+    shippingDeadline,
+    exchangeDate
+  );
 
-  async function createExchange(): Promise<boolean> {
+  function goNext() {
     setError(null);
-    const cleaned = participants.filter((p) => p.name.trim().length > 0);
+    if (step === 1) {
+      if (!title.trim()) {
+        setError("Give your room a friendly name first.");
+        return;
+      }
+      setStep(2);
+      return;
+    }
+    if (step === 2) {
+      if (scheduleDateError) {
+        setError(scheduleDateError);
+        return;
+      }
+      if (!signedInUser && organizerPin.trim().length < 4) {
+        setError(
+          "Set a host passcode (4+ chars) so nobody can open your dashboard just from the link."
+        );
+        return;
+      }
+      setStep(3);
+    }
+  }
+
+  async function handleCreateRoom(e: React.FormEvent) {
+    e.preventDefault();
+    if (step < 3) {
+      goNext();
+      return;
+    }
+    setError(null);
     if (!title.trim()) {
-      setError("Please give your exchange a title.");
-      return false;
+      setStep(1);
+      setError("Give your room a friendly name first.");
+      return;
     }
-    const dateError = validateExchangeDates(shippingDeadline, exchangeDate);
-    if (dateError) {
-      setScheduleOpen(true);
-      setError(dateError);
-      return false;
-    }
-    if (cleaned.length < 3 && minCycleLength === 3) {
-      setError(
-        "Add at least 3 participants (or allow mutual swaps for 2-person groups)."
-      );
-      return false;
+    if (scheduleDateError) {
+      setStep(2);
+      setError(scheduleDateError);
+      return;
     }
 
     setSubmitting(true);
@@ -176,6 +193,7 @@ export function CreateExchangeForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title.trim(),
+          description: description.trim() || undefined,
           budgetAmount: Number(budgetAmount) || 1000,
           currency,
           shippingDeadline,
@@ -184,14 +202,14 @@ export function CreateExchangeForm() {
           hostTimezone,
           minCycleLength,
           organizerPin: organizerPin.trim() || undefined,
-          participants: cleaned,
+          participants,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not create exchange.");
+        setError(data.error || "Could not create room.");
         setSubmitting(false);
-        return false;
+        return;
       }
       saveRecentExchange({
         id: data.id,
@@ -202,378 +220,454 @@ export function CreateExchangeForm() {
         updatedAt: new Date().toISOString(),
       });
       router.push(`/e/${data.organizerCode}`);
-      return true;
     } catch {
-      setError("Network error creating exchange.");
+      setError("Network error creating room.");
       setSubmitting(false);
-      return false;
     }
   }
 
-  const hostTzShort =
-    getTimezoneOption(hostTimezone).shortLabel.split(" ")[0];
-  const validParticipants = participants.filter((p) => p.name.trim().length > 0);
-  const scheduleDateError = validateExchangeDates(shippingDeadline, exchangeDate);
+  const hostTzShort = getTimezoneOption(hostTimezone).shortLabel.split(" ")[0];
 
   return (
     <form
-      onSubmit={(e) => e.preventDefault()}
-      className="min-w-0 rounded-xl border border-black/15 bg-white p-5 sm:p-7"
+      onSubmit={handleCreateRoom}
+      className="card-cream relative min-w-0 overflow-hidden rounded-2xl border-2 shadow-[0_18px_42px_-20px_rgba(122,20,26,0.28)]"
     >
-      <div className="border-b border-black/10 pb-4">
-        <h2 className="font-serif text-2xl font-medium tracking-tight text-ink">
-          Start a private exchange
-        </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            <Sparkles className="h-3 w-3 text-accent" />
-            Starter groups:
-          </span>
-          {TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => applyTemplate(tpl)}
-              className="rounded-full border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-accent/40 hover:text-ink"
-            >
-              {tpl.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
-            Exchange Title
-          </label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. College Crew Secret Santa 2026"
-            className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
-            Budget &amp; Currency
-          </label>
-          <div className="mt-1.5 flex gap-2">
-            <select
-              value={currency}
-              onChange={(e) => {
-                const nextCode = e.target.value;
-                setCurrency(nextCode);
-                const opt = SUPPORTED_CURRENCIES.find((c) => c.code === nextCode);
-                if (opt) setBudgetAmount(String(opt.defaultBudget));
-              }}
-              className="min-w-[112px] shrink-0 whitespace-nowrap rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm font-medium text-ink outline-none focus:border-accent"
-            >
-              {SUPPORTED_CURRENCIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} ({c.symbol})
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              min={1}
-              value={budgetAmount}
-              onChange={(e) => setBudgetAmount(e.target.value)}
-              className="min-w-0 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
-            Matching Mode
-          </label>
-          <div className="mt-1.5">
-            <SegmentedPillTabs<"3" | "2">
-              items={[
-                {
-                  id: "3",
-                  label: "No A ↔ B",
-                  icon: <RefreshCw className="h-3.5 w-3.5" />,
-                },
-                {
-                  id: "2",
-                  label: "Any cycle",
-                  icon: <Repeat className="h-3.5 w-3.5" />,
-                },
-              ]}
-              activeId={String(minCycleLength) as "3" | "2"}
-              onChange={(val) => setMinCycleLength(val === "3" ? 3 : 2)}
-              className="w-full justify-between"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Collapsible Calendar, Wheel Time & Recovery Drawer */}
-      <div className="mt-4 min-w-0 rounded-xl border border-black/10 bg-surface">
-        <button
-          type="button"
-          onClick={() => setScheduleOpen((v) => !v)}
-          aria-expanded={scheduleOpen}
-          className="flex w-full min-w-0 items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs transition-colors hover:text-ink"
-        >
-          <span className="min-w-0 flex-1 truncate font-medium text-ink">
-            Schedule &amp; timezone:{" "}
-            <span className="font-mono font-normal text-ink-muted">
-              Ship {formatDateShort(shippingDeadline)} · Open{" "}
-              {formatDateShort(exchangeDate)}, {formatTime12Short(exchangeTime)}{" "}
-              {hostTzShort}
-            </span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-accent">
-            {scheduleOpen ? "Hide" : "Edit"}
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                scheduleOpen ? "rotate-180" : ""
-              }`}
-            />
-          </span>
-        </button>
-
-        <AnimatePresence initial={false}>
-          {scheduleOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden border-t border-black/10"
-            >
-              <div className="grid gap-3.5 p-3.5 sm:grid-cols-[auto_1fr]">
-                <div>
-                  <label className="mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    Shipping Deadline
-                  </label>
-                  <SmoothDatePicker
-                    value={shippingDeadline}
-                    onChange={(val) => {
-                      setShippingDeadline(val);
-                      setError(null);
-                    }}
-                    ariaLabel="Shipping deadline"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    Gift Open / Call
-                  </label>
-                  <SmoothDateTimePicker
-                    dateValue={exchangeDate}
-                    timeValue={exchangeTime}
-                    onDateChange={(val) => {
-                      setExchangeDate(val);
-                      setError(null);
-                    }}
-                    onTimeChange={setExchangeTime}
-                    ariaLabel="Gift open date and time"
-                  />
-                </div>
-
-                {scheduleDateError && (
-                  <p className="sm:col-span-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:border-red-500/30 dark:bg-red-950/40">
-                    {scheduleDateError}
-                  </p>
-                )}
-
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    Host Timezone
-                  </label>
-                  <select
-                    value={hostTimezone}
-                    onChange={(e) => setHostTimezone(e.target.value)}
-                    className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-ink outline-none focus:border-accent"
-                  >
-                    {TIMEZONE_OPTIONS.map((tz) => (
-                      <option key={tz.id} value={tz.id}>
-                        {tz.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                    Optional Organizer Passcode
-                  </label>
-                  <input
-                    type="password"
-                    value={organizerPin}
-                    onChange={(e) => setOrganizerPin(e.target.value)}
-                    placeholder="4+ chars — recover organizer link with Group Code"
-                    className="w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-ink outline-none focus:border-accent"
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Quick-Add Name Chips */}
-      <div className="mt-5 border-t border-black/10 pt-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Globe2 className="h-4 w-4 text-ink-muted" />
-            <span className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-              Participants ({validParticipants.length})
-            </span>
-          </div>
-          <span className="font-mono text-[10px] text-ink-subtle">
-            Tap a chip to edit city/timezone
+      <HolidayAirmailStripe heightClass="h-[5px]" />
+      <HolidayPostmark
+        topText="WINTER ROOM"
+        centerText="2026"
+        bottomText="NORTH POLE"
+        className="pointer-events-none absolute -right-3 top-6 hidden h-24 w-24 rotate-12 text-danger/15 sm:block"
+      />
+      <div className="relative p-5 sm:p-7">
+      {/* Header + 3-Step Indicator */}
+      <div className="border-b border-gold/20 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="inline-flex items-center gap-2 font-serif text-2xl font-medium tracking-tight text-ink">
+            <FestiveLottieSticker name="gift" className="h-8 w-8" />
+            <span>Create a gift room</span>
+          </h2>
+          <span className="rounded-full border border-gold/35 bg-gold-soft/70 px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-gold">
+            Step {step} of 3
           </span>
         </div>
 
-        <div className="mt-2.5 flex gap-2">
-          <input
-            type="text"
-            value={nameDraft}
-            onChange={(e) => setNameDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                addChipPerson();
-              }
-            }}
-            placeholder="Type a friend's name & press Enter…"
-            className="min-w-0 flex-1 rounded-xl border border-black/10 bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
-          />
-          <button
-            type="button"
-            onClick={addChipPerson}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-black/15 bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add
-          </button>
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {participants.map((p, idx) => {
-            const isEditing = editingIndex === idx;
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {(
+            [
+              { id: 1, label: "1. Basics", activeCls: "border-danger bg-danger-soft/55 text-danger" },
+              { id: 2, label: "2. Dates & Rules", activeCls: "border-gold bg-gold-soft/70 text-gold" },
+              { id: 3, label: "3. Share Link", activeCls: "border-accent bg-accent-soft/65 text-accent" },
+            ] as const
+          ).map((item) => {
+            const active = step === item.id;
+            const done = step > item.id;
             return (
-              <div
-                key={`${p.name}-${idx}`}
-                className={`inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-xs transition-colors ${
-                  isEditing
-                    ? "border-accent bg-accent/10 text-accent"
-                    : "border-black/10 bg-surface text-ink"
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === 1 || (item.id === 2 && title.trim())) {
+                    setError(null);
+                    setStep(item.id);
+                  } else if (item.id === 3 && title.trim() && !scheduleDateError) {
+                    setError(null);
+                    setStep(3);
+                  }
+                }}
+                className={`rounded-lg border px-2.5 py-1.5 text-left font-mono text-xs transition-colors ${
+                  active
+                    ? `${item.activeCls} font-semibold`
+                    : done
+                      ? "border-accent/30 bg-surface text-accent"
+                      : "border-black/10 bg-surface text-ink-muted"
                 }`}
               >
-                <button
-                  type="button"
-                  onClick={() => setEditingIndex(isEditing ? null : idx)}
-                  className="flex items-center gap-1.5 font-medium"
-                >
-                  <span>{p.name || `Person ${idx + 1}`}</span>
-                  {(p.city || p.timezone) && (
-                    <span className="font-mono text-[10px] opacity-70">
-                      · {p.city || getTimezoneOption(p.timezone).shortLabel.split(" ")[0]}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removePerson(idx)}
-                  disabled={participants.length <= 2}
-                  aria-label={`Remove ${p.name || "participant"}`}
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-red-50 hover:text-danger disabled:opacity-30"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
+                {item.label}
+              </button>
             );
           })}
         </div>
+      </div>
 
-        {editingIndex !== null && participants[editingIndex] && (
-          <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-xl border border-accent/25 bg-surface p-2.5 sm:grid-cols-3">
-            <input
-              type="text"
-              value={participants[editingIndex].name}
-              onChange={(e) =>
-                updatePerson(editingIndex, { name: e.target.value })
-              }
-              placeholder="Name"
-              className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
-            />
-            <input
-              type="text"
-              value={participants[editingIndex].city}
-              onChange={(e) =>
-                updatePerson(editingIndex, { city: e.target.value })
-              }
-              placeholder="City (optional)"
-              className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
-            />
-            <select
-              value={participants[editingIndex].timezone}
-              onChange={(e) =>
-                updatePerson(editingIndex, { timezone: e.target.value })
-              }
-              className="rounded-lg border border-black/10 bg-white px-2 py-1.5 text-xs text-ink outline-none focus:border-accent"
-            >
-              {TIMEZONE_OPTIONS.map((tz) => (
-                <option key={tz.id} value={tz.id}>
-                  {tz.shortLabel} — {tz.id}
-                </option>
+      <AnimatePresence mode="wait" initial={false}>
+        {step === 1 && (
+          <motion.div
+            key="step-1"
+            initial={{ opacity: 0, x: 8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ duration: 0.16 }}
+            className="mt-5 space-y-4"
+          >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-ink-muted">
+                <Sparkles className="h-3 w-3 text-accent" />
+                Quick vibe:
+              </span>
+              {ROOM_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className="rounded-full border border-black/10 bg-surface px-2.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-accent/40 hover:text-ink"
+                >
+                  {preset.label}
+                </button>
               ))}
-            </select>
-          </div>
-        )}
-      </div>
+            </div>
 
-      {/* Live Mini Invite Preview Strip */}
-      <div className="mt-4 rounded-xl border border-dashed border-black/15 bg-surface px-3.5 py-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span className="font-mono uppercase tracking-wider text-accent">
-            Live Invite Preview
-          </span>
-          <span className="font-mono text-ink-muted">
-            {formatBudget(Number(budgetAmount) || 1000, currency)} ·{" "}
-            {validParticipants.length} friends
-          </span>
-        </div>
-        <p className="mt-1 truncate text-xs font-medium text-ink">
-          {title.trim() || "Your Secret Santa Exchange"} ·{" "}
-          <span className="font-normal text-ink-muted">
-            Ship {formatDateShort(shippingDeadline)} · Open{" "}
-            {formatDateShort(exchangeDate)}, {formatTime12Short(exchangeTime)}
-          </span>
-        </p>
-      </div>
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Room Name
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  setError(null);
+                }}
+                placeholder="e.g. Hostel Block B Secret Santa"
+                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Welcome Note (Optional)
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="e.g. Add your wishlist & Vibe Quiz before Friday!"
+                className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition-colors focus:border-accent focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Gift Budget
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <select
+                  value={currency}
+                  onChange={(e) => {
+                    const nextCode = e.target.value;
+                    setCurrency(nextCode);
+                    const opt = SUPPORTED_CURRENCIES.find(
+                      (c) => c.code === nextCode
+                    );
+                    if (opt) setBudgetAmount(String(opt.defaultBudget));
+                  }}
+                  className="min-w-[116px] shrink-0 whitespace-nowrap rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-sm font-medium text-ink outline-none focus:border-accent"
+                >
+                  {SUPPORTED_CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code} ({c.symbol})
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={1}
+                  value={budgetAmount}
+                  onChange={(e) => setBudgetAmount(e.target.value)}
+                  className="min-w-0 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+                />
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {step === 2 && (
+          <motion.div
+            key="step-2"
+            initial={{ opacity: 0, x: 8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ duration: 0.16 }}
+            className="mt-5 space-y-4"
+          >
+            <div className="grid gap-3.5 sm:grid-cols-[auto_1fr]">
+              <div>
+                <label className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Ship Gifts By
+                </label>
+                <SmoothDatePicker
+                  value={shippingDeadline}
+                  onChange={(val) => {
+                    setShippingDeadline(val);
+                    setError(null);
+                  }}
+                  ariaLabel="Shipping deadline"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+                  Gift Open / Call
+                </label>
+                <SmoothDateTimePicker
+                  dateValue={exchangeDate}
+                  timeValue={exchangeTime}
+                  onDateChange={(val) => {
+                    setExchangeDate(val);
+                    setError(null);
+                  }}
+                  onTimeChange={setExchangeTime}
+                  ariaLabel="Gift open date and time"
+                />
+              </div>
+            </div>
+
+            {scheduleDateError && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-danger dark:border-red-500/30 dark:bg-red-950/40">
+                {scheduleDateError}
+              </p>
+            )}
+
+            <div>
+              <label className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Host Timezone
+              </label>
+              <select
+                value={hostTimezone}
+                onChange={(e) => setHostTimezone(e.target.value)}
+                className="w-full rounded-xl border border-black/10 bg-surface px-3 py-2.5 text-xs text-ink outline-none focus:border-accent focus:bg-white"
+              >
+                {TIMEZONE_OPTIONS.map((tz) => (
+                  <option key={tz.id} value={tz.id}>
+                    {tz.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Swap Rule
+              </label>
+              <SegmentedPillTabs<"3" | "2">
+                items={[
+                  {
+                    id: "3",
+                    label: "No direct swaps",
+                    icon: <RefreshCw className="h-3.5 w-3.5" />,
+                  },
+                  {
+                    id: "2",
+                    label: "Allow any pair",
+                    icon: <Repeat className="h-3.5 w-3.5" />,
+                  },
+                ]}
+                activeId={String(minCycleLength) as "3" | "2"}
+                onChange={(val) => setMinCycleLength(val === "3" ? 3 : 2)}
+                className="w-full justify-between"
+              />
+              <p className="mt-1.5 text-xs text-ink-muted">
+                &ldquo;No direct swaps&rdquo; makes sure two friends don&apos;t
+                just buy gifts for each other.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-wider text-ink-muted">
+                {signedInUser
+                  ? `Host Passcode (optional — locked to @${signedInUser})`
+                  : "Host Passcode (required to protect your dashboard)"}
+              </label>
+              <input
+                type="password"
+                value={organizerPin}
+                onChange={(e) => {
+                  setOrganizerPin(e.target.value);
+                  setError(null);
+                }}
+                placeholder="4+ chars so nobody can open your link without permission"
+                className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-xs text-ink outline-none focus:border-accent focus:bg-white"
+              />
+            </div>
+          </motion.div>
+        )}
+
+        {step === 3 && (
+          <motion.div
+            key="step-3"
+            initial={{ opacity: 0, x: 8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ duration: 0.16 }}
+            className="mt-5 space-y-4"
+          >
+            {/* Room-first invitation explanation */}
+            <div className="rounded-xl border border-accent/25 bg-accent-soft/45 p-4">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white">
+                  <Link2 className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-ink">
+                    Friends join themselves via your room link
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    No need to type everyone&apos;s address or wishlist. Share
+                    the link on WhatsApp — each friend adds their own name,
+                    city, email alerts, wishlist, and quick Vibe Quiz. You
+                    manage exclusions and seal the draw on your dashboard.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Room Card Preview */}
+            <div className="rounded-xl border border-dashed border-black/15 bg-surface p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+                  Room Preview
+                </span>
+                <span className="font-mono text-ink-muted">
+                  {formatBudget(Number(budgetAmount) || 1000, currency)} ·{" "}
+                  {hostTzShort}
+                </span>
+              </div>
+              <p className="mt-1 font-serif text-lg font-medium text-ink">
+                {title.trim() || "Your Gift Room"}
+              </p>
+              <p className="mt-0.5 text-ink-muted">
+                Ship by {formatDateShort(shippingDeadline)} · Open{" "}
+                {formatDateShort(exchangeDate)},{" "}
+                {formatTime12Short(exchangeTime)} {hostTzShort}
+              </p>
+            </div>
+
+            {/* Optional Collapsed Pre-Add Roster */}
+            <div className="rounded-xl border border-black/10 bg-surface">
+              <button
+                type="button"
+                onClick={() => setShowManualAdd((v) => !v)}
+                aria-expanded={showManualAdd}
+                className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-ink-muted hover:text-ink"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 text-accent" />
+                  Pre-add names manually (optional
+                  {participants.length > 0 ? ` · ${participants.length}` : ""})
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    showManualAdd ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showManualAdd && (
+                <div className="space-y-2.5 border-t border-black/10 p-3.5">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={nameDraft}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addManualPerson();
+                        }
+                      }}
+                      placeholder="Type a friend's name & press Enter…"
+                      className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-ink outline-none focus:border-accent"
+                    />
+                    <button
+                      type="button"
+                      onClick={addManualPerson}
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl border border-black/15 bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-accent/40 hover:text-accent"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add
+                    </button>
+                  </div>
+
+                  {participants.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {participants.map((p, idx) => (
+                        <span
+                          key={`${p.name}-${idx}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white py-1 pl-3 pr-1.5 text-xs text-ink"
+                        >
+                          <span>{p.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => removePerson(idx)}
+                            aria-label={`Remove ${p.name}`}
+                            className="flex h-4 w-4 items-center justify-center rounded-full text-ink-muted hover:bg-red-50 hover:text-danger"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
+        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-danger dark:border-red-500/30 dark:bg-red-950/40">
           {error}
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-ink-muted">
-          Set exclusions &amp; seal the draw on the next step.
-        </p>
-        <HoldToConfirmButton
-          label="Hold to launch exchange"
-          holdingLabel="Launching exchange…"
-          completedLabel="Exchange ready"
-          variant="accent"
-          durationMs={900}
-          icon={<ArrowRight className="h-4 w-4 shrink-0" />}
-          disabled={submitting}
-          onConfirm={createExchange}
-          className="w-full sm:w-auto sm:min-w-[238px]"
-        />
+      {/* Footer Nav Controls */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-4">
+        {step > 1 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setStep((step - 1) as WizardStep);
+            }}
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+        ) : (
+          <p className="text-xs text-ink-muted">
+            Ready in 3 quick steps — no email needed.
+          </p>
+        )}
+
+        {step < 3 ? (
+          <HangingBellWrap>
+            <button
+              type="button"
+              onClick={goNext}
+              className="btn-tactile inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+            >
+              <span>Next step</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </HangingBellWrap>
+        ) : (
+          <HangingBellWrap>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-55"
+            >
+              <span>
+                {submitting ? "Creating room…" : "Create room & get invite link"}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </HangingBellWrap>
+        )}
+      </div>
       </div>
     </form>
   );

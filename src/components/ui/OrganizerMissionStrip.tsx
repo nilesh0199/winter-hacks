@@ -10,9 +10,17 @@ import {
   Gift,
   Lock,
   Mail,
+  Megaphone,
+  PartyPopper,
+  Share2,
   Sparkles,
 } from "lucide-react";
+import { buildWhatsAppShareUrl, CHEER_PRESETS } from "@/lib/festive";
+import type { GiftProgressStats } from "@/lib/sanitize";
+import type { GroupCheer } from "@/lib/types";
 import { copyToClipboard } from "./CopyButton";
+import { HangingBellWrap } from "./HolidayDecorations";
+import { HolidayAirmailStripe } from "./HolidayMotifs";
 
 interface StripParticipant {
   id: string;
@@ -21,18 +29,25 @@ interface StripParticipant {
   hasRevealed: boolean;
   wishlistCount: number;
   hasDeliveryInfo: boolean;
+  hasVibeQuiz?: boolean;
 }
 
 interface OrganizerMissionStripProps {
+  title: string;
+  joinCode: string;
   status: "draft" | "drawn";
   feasible: boolean;
   participants: StripParticipant[];
   exchangeDate: string;
   exchangeTime: string;
   origin: string;
+  giftStats: GiftProgressStats;
+  guessStats: { guessedCount: number; correctCount: number | null };
+  revealNightOpen: boolean;
+  latestCheer?: GroupCheer;
   onJumpToDraw: () => void;
-  onCopyAllLinks: () => void;
-  onCelebrate: () => void;
+  onSendCheer: (message: string) => Promise<void>;
+  onToggleRevealNight: () => Promise<void>;
 }
 
 function getCountdownText(dateStr: string, timeStr: string): string | null {
@@ -50,32 +65,46 @@ function getCountdownText(dateStr: string, timeStr: string): string | null {
 }
 
 /**
- * Interactive organizer launch & post-draw unwrap tracker strip.
- * Keeps editorial flat surfaces while adding festive envelope telemetry and quick actions.
+ * Interactive Room Launch Pad & Post-Draw Celebration Tracker.
+ * Shares ONLY the safe /join/ room link for group chats — never dumps private /r/ tokens publicly.
  */
 export function OrganizerMissionStrip({
+  title,
+  joinCode,
   status,
   feasible,
   participants,
   exchangeDate,
   exchangeTime,
   origin,
+  giftStats,
+  guessStats,
+  revealNightOpen,
+  latestCheer,
   onJumpToDraw,
-  onCopyAllLinks,
-  onCelebrate,
+  onSendCheer,
+  onToggleRevealNight,
 }: OrganizerMissionStripProps) {
   const [mounted, setMounted] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [copiedAll, setCopiedAll] = useState(false);
+  const [copiedRoom, setCopiedRoom] = useState(false);
+  const [cheerOpen, setCheerOpen] = useState(false);
+  const [cheerDraft, setCheerDraft] = useState("");
+  const [sendingCheer, setSendingCheer] = useState(false);
+  const [togglingReveal, setTogglingReveal] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  const roomUrl = origin ? `${origin}/join/${joinCode}` : `/join/${joinCode}`;
+  const shareText = `Join my Secret Santa room "${title}"! Enter your own details & wishlist here:\n${roomUrl}\n(Room Code: ${joinCode})`;
+  const waUrl = buildWhatsAppShareUrl(shareText);
+
   const total = participants.length;
   const revealedCount = participants.filter((p) => p.hasRevealed).length;
   const readyCount = participants.filter(
-    (p) => p.wishlistCount > 0 || p.hasDeliveryInfo
+    (p) => p.wishlistCount > 0 || p.hasDeliveryInfo || p.hasVibeQuiz
   ).length;
   const progressPct =
     total === 0
@@ -85,35 +114,74 @@ export function OrganizerMissionStrip({
         );
   const countdown = mounted ? getCountdownText(exchangeDate, exchangeTime) : null;
 
-  async function handleCopyChip(p: StripParticipant) {
+  async function handleCopyRoomLink() {
+    if (await copyToClipboard(shareText)) {
+      setCopiedRoom(true);
+      setTimeout(() => setCopiedRoom(false), 1800);
+    }
+  }
+
+  async function handleNativeShare() {
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title, text: shareText, url: roomUrl });
+        return;
+      } catch {
+        // User canceled or unsupported
+      }
+    }
+    await handleCopyRoomLink();
+  }
+
+  async function handleCopyDmLink(p: StripParticipant) {
     if (!origin) return;
-    const ok = await copyToClipboard(`${origin}/r/${p.revealToken}`);
+    const ok = await copyToClipboard(
+      `Hey ${p.name}! Here is your private Secret Santa link for "${title}" — keep it secret:\n${origin}/r/${p.revealToken}`
+    );
     if (ok) {
       setCopiedId(p.id);
       setTimeout(() => setCopiedId((prev) => (prev === p.id ? null : prev)), 1500);
     }
   }
 
-  function handleCopyAll() {
-    onCopyAllLinks();
-    setCopiedAll(true);
-    setTimeout(() => setCopiedAll(false), 1800);
+  async function submitCheer(msg: string) {
+    const clean = msg.trim();
+    if (!clean) return;
+    setSendingCheer(true);
+    try {
+      await onSendCheer(clean);
+      setCheerDraft("");
+      setCheerOpen(false);
+    } finally {
+      setSendingCheer(false);
+    }
+  }
+
+  async function handleRevealToggle() {
+    setTogglingReveal(true);
+    try {
+      await onToggleRevealNight();
+    } finally {
+      setTogglingReveal(false);
+    }
   }
 
   return (
     <section
-      aria-label={status === "drawn" ? "Reveal celebration tracker" : "Exchange launch pad"}
-      className="rounded-xl border border-black/15 bg-white p-4 sm:px-5 sm:py-4"
+      aria-label={status === "drawn" ? "Reveal celebration tracker" : "Room launch pad"}
+      className="card-gold overflow-hidden rounded-2xl border-2 shadow-[0_14px_34px_-18px_rgba(178,118,22,0.3)]"
     >
+      <HolidayAirmailStripe heightClass="h-[4px]" />
+      <div className="p-4 sm:px-5 sm:py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider ${
               status === "drawn"
-                ? "bg-accent-soft text-accent"
+                ? "border-accent/35 bg-accent-soft/75 text-accent"
                 : feasible
-                  ? "bg-surface-subtle text-ink"
-                  : "bg-red-50 text-danger"
+                  ? "border-gold/35 bg-gold-soft/70 text-gold"
+                  : "border-danger/35 bg-danger-soft/75 text-danger"
             }`}
           >
             {status === "drawn" ? (
@@ -122,8 +190,10 @@ export function OrganizerMissionStrip({
               <Lock className="h-3.5 w-3.5 text-accent" />
             )}
             {status === "drawn"
-              ? `${revealedCount}/${total} Santas unwrapped`
-              : `${readyCount}/${total} profiles prepped`}
+              ? `${revealedCount}/${total} unwrapped`
+              : total === 0
+                ? "Waiting for friends to join"
+                : `${total} joined · ${readyCount} prepped`}
           </span>
 
           {countdown && (
@@ -135,72 +205,183 @@ export function OrganizerMissionStrip({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyRoomLink}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            {copiedRoom ? (
+              <Check className="h-3.5 w-3.5 text-accent" />
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-accent" />
+            )}
+            <span>{copiedRoom ? "Room link copied" : "Copy room link"}</span>
+          </button>
+
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            <span>WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={() => void handleNativeShare()}
+            className="hidden min-h-[36px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink sm:inline-flex"
+          >
+            Share
+          </button>
+
           {status === "drawn" ? (
             <>
               <button
                 type="button"
-                onClick={onCelebrate}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-danger/40 hover:text-danger dark:border-white/15 dark:bg-[#1A2D24] dark:text-[#F4F1EA]"
+                onClick={() => setCheerOpen((v) => !v)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-black/15 bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-danger/40 hover:text-danger"
               >
-                <Sparkles className="h-3.5 w-3.5 text-danger" />
-                <span>Toast group</span>
+                <Megaphone className="h-3.5 w-3.5 text-danger" />
+                <span>Send cheer</span>
               </button>
-              <button
-                type="button"
-                onClick={handleCopyAll}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
-              >
-                {copiedAll ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-                <span>{copiedAll ? "All links copied" : "Copy all invite links"}</span>
-              </button>
+              <HangingBellWrap>
+                <button
+                  type="button"
+                  disabled={togglingReveal}
+                  onClick={() => void handleRevealToggle()}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                    revealNightOpen
+                      ? "border border-danger/35 bg-red-50 text-danger hover:bg-red-100"
+                      : "bg-accent text-white hover:bg-accent-hover"
+                  }`}
+                >
+                  <PartyPopper className="h-3.5 w-3.5" />
+                  <span>
+                    {revealNightOpen ? "Reveal Night live" : "Start Reveal Night"}
+                  </span>
+                </button>
+              </HangingBellWrap>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={onJumpToDraw}
-              className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
-            >
-              <span>Seal &amp; draw Secret Santas</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            <HangingBellWrap>
+              <button
+                type="button"
+                onClick={onJumpToDraw}
+                className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+              >
+                <span>{total < 3 ? "Rules & Draw" : "Seal & draw"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </HangingBellWrap>
           )}
         </div>
       </div>
 
-      {/* Tactile Animated Progress Bar */}
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+      {/* Tactile Animated Festive Progress Bar */}
+      <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-subtle">
         <motion.div
           initial={false}
-          animate={{ width: `${Math.max(progressPct, status === "drawn" ? 8 : 6)}%` }}
+          animate={{
+            width: `${Math.max(progressPct, total > 0 ? 6 : 2)}%`,
+          }}
           transition={{ type: "spring", stiffness: 260, damping: 28 }}
           className={`h-full rounded-full ${
-            status === "drawn" ? "bg-accent" : "bg-ink/70"
+            status === "drawn"
+              ? "bg-gradient-to-r from-accent via-gold to-danger"
+              : "bg-gradient-to-r from-gold to-accent"
           }`}
         />
       </div>
 
-      {/* Interactive Envelope Chips: tap any Santa to copy their private dispatch link */}
+      {/* Post-draw Aggregate Gift Journey & Guess-Your-Santa Telemetry (zero spoilers!) */}
+      {status === "drawn" && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
+            <span>Picked: {giftStats.picked}/{total}</span>
+            <span>Ordered: {giftStats.ordered}/{total}</span>
+            <span className="text-accent">Wrapped: {giftStats.wrapped}/{total}</span>
+            <span>Shipped: {giftStats.dispatched}/{total}</span>
+          </div>
+          <div className="font-mono text-xs">
+            <span>Guesses: {guessStats.guessedCount}/{total}</span>
+            {revealNightOpen && guessStats.correctCount !== null && (
+              <span className="ml-2 font-semibold text-accent">
+                · {guessStats.correctCount}/{total} nailed it!
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Shared Group Cheer Composer */}
+      {cheerOpen && (
+        <div className="mt-3 space-y-2.5 rounded-xl border border-black/10 bg-surface p-3.5">
+          <div className="flex flex-wrap gap-1.5">
+            {CHEER_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                disabled={sendingCheer}
+                onClick={() => void submitCheer(preset)}
+                className="rounded-lg border border-black/10 bg-white px-2.5 py-1 text-xs text-ink-muted transition-colors hover:border-accent/40 hover:text-accent"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={cheerDraft}
+              maxLength={180}
+              onChange={(e) => setCheerDraft(e.target.value)}
+              placeholder="Send a festive cheer to everyone's portal…"
+              className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-xs text-ink outline-none focus:border-accent"
+            />
+            <button
+              type="button"
+              disabled={sendingCheer || !cheerDraft.trim()}
+              onClick={() => void submitCheer(cheerDraft)}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-accent px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {sendingCheer ? "Sending…" : "Send"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {latestCheer && !cheerOpen && (
+        <p className="mt-2.5 truncate rounded-lg border border-gold/30 bg-gold-soft/55 px-3 py-1.5 text-xs text-ink">
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-gold">
+            Latest Cheer ·
+          </span>{" "}
+          &ldquo;{latestCheer.message}&rdquo;
+        </p>
+      )}
+
+      {/* Interactive Envelope Chips: copy individual private DM link safely */}
       {participants.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
-            {status === "drawn" ? "Tap envelope to nudge:" : "Quick copy link:"}
+          <span className="font-mono text-xs uppercase tracking-wider text-ink-subtle">
+            {status === "drawn" ? "Copy private DM link:" : "Joined friends:"}
           </span>
           {participants.map((p) => {
             const isCopied = copiedId === p.id;
             const highlighted =
-              status === "drawn" ? p.hasRevealed : p.wishlistCount > 0;
+              status === "drawn"
+                ? p.hasRevealed
+                : p.wishlistCount > 0 || p.hasVibeQuiz;
             return (
               <motion.button
                 key={p.id}
                 type="button"
                 whileTap={{ scale: 0.94 }}
                 whileHover={{ y: -1 }}
-                onClick={() => handleCopyChip(p)}
-                title={`Copy private link for ${p.name}`}
+                onClick={() => void handleCopyDmLink(p)}
+                title={`Copy private DM link for ${p.name} (send 1-to-1 only)`}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                   isCopied
                     ? "border-accent bg-accent-soft text-accent"
@@ -222,7 +403,7 @@ export function OrganizerMissionStrip({
                 )}
                 <span>{p.name}</span>
                 {status === "drawn" && (
-                  <span className="font-mono text-[10px] opacity-75">
+                  <span className="font-mono text-xs opacity-75">
                     {isCopied
                       ? "copied"
                       : p.hasRevealed
@@ -235,6 +416,7 @@ export function OrganizerMissionStrip({
           })}
         </div>
       )}
+      </div>
     </section>
   );
 }

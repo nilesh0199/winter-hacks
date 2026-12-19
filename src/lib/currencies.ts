@@ -158,6 +158,27 @@ export function formatDateShort(isoDate: string): string {
 }
 
 /**
+ * Computes sensible future default dates from today (+7d ship, +14d gift open)
+ * so newly created exchanges never start with a past deadline.
+ */
+export function getDefaultExchangeDates(now: Date = new Date()): {
+  shippingDeadline: string;
+  exchangeDate: string;
+} {
+  const toIso = (offsetDays: number) => {
+    const d = new Date(now.getTime() + offsetDays * 86400000);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  return {
+    shippingDeadline: toIso(7),
+    exchangeDate: toIso(14),
+  };
+}
+
+/**
  * Ensures the gift shipping deadline is on or before the gift opening date.
  * Returns a user-facing error message if invalid, or null if valid.
  */

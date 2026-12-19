@@ -32,7 +32,7 @@ export function SleepingCatIllustration({ caption }: { caption?: string }) {
       </div>
 
       {caption && (
-        <span className="mt-1 font-mono text-[10px] text-ink-subtle">
+        <span className="mt-1 font-mono text-xs text-ink-subtle">
           {caption}
         </span>
       )}

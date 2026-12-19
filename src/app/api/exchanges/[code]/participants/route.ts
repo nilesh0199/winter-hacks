@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeOrganizerAccess } from "@/lib/auth/organizerGuard";
 import { generateId, generateToken } from "@/lib/crypto/seal";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
@@ -12,6 +13,8 @@ export async function POST(
   if (!existing) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, existing);
+  if (denied) return denied;
   if (existing.status === "drawn") {
     return NextResponse.json(
       {
@@ -70,6 +73,8 @@ export async function DELETE(
   if (!existing) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, existing);
+  if (denied) return denied;
   if (existing.status === "drawn") {
     return NextResponse.json(
       { error: "Cannot delete participants after draw. Use Dropout Repair." },

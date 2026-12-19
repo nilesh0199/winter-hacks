@@ -5,20 +5,12 @@ import dynamic from "next/dynamic";
 
 const DynamicLottie = dynamic(
   () => import("lottie-react").then((mod) => mod.Lottie),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="h-full w-full rounded-2xl bg-surface-subtle/60 skeleton-shimmer"
-      />
-    ),
-  }
+  { ssr: false }
 );
 
 /**
  * SSR-safe wrapper around lottie-react v3's named `Lottie` player.
- * Supports reactive `speed`, `loop`, and `autoplay` directly via props.
+ * Shows an optional image fallback while hydrating so stickers never flash grey.
  */
 export function LottiePlayer({
   src,
@@ -26,13 +18,24 @@ export function LottiePlayer({
   autoplay = true,
   speed = 1,
   className = "",
+  fallback,
 }: {
   src: object;
   loop?: boolean | number;
   autoplay?: boolean;
   speed?: number;
   className?: string;
+  fallback?: React.ReactNode;
 }) {
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted && fallback) {
+    return <span className={`inline-flex items-center justify-center ${className}`}>{fallback}</span>;
+  }
+
   return (
     <DynamicLottie
       src={src}

@@ -105,7 +105,7 @@ export function SegmentedPillTabs<T extends string>({
             </span>
             <span>{item.label}</span>
             {item.badgeCount !== undefined && item.badgeCount > 0 ? (
-              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
+              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold text-white">
                 {item.badgeCount}
               </span>
             ) : item.badgeDot ? (
@@ -248,7 +248,7 @@ export function FloatingBottomPill<T extends string>({
                   {item.icon}
                 </span>
                 {item.badgeCount !== undefined && item.badgeCount > 0 ? (
-                  <span className="absolute -right-2.5 -top-1.5 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white ring-2 ring-white">
+                  <span className="absolute -right-2.5 -top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-semibold text-white ring-2 ring-white">
                     {item.badgeCount}
                   </span>
                 ) : item.badgeDot ? (

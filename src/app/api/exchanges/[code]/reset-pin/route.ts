@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authorizeOrganizerAccess } from "@/lib/auth/organizerGuard";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
 
@@ -15,6 +16,8 @@ export async function POST(
   if (!existing) {
     return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
   }
+  const denied = await authorizeOrganizerAccess(req, existing);
+  if (denied) return denied;
 
   const body = (await req.json()) as { participantId?: string };
   if (!body.participantId) {

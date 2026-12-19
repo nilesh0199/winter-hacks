@@ -36,6 +36,7 @@ export function HoldToConfirmButton({
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [earlyHint, setEarlyHint] = useState(false);
   const rafRef = useRef<number | null>(null);
   const startRef = useRef<number>(0);
   const completedRef = useRef(false);
@@ -43,6 +44,7 @@ export function HoldToConfirmButton({
 
   function cancelHold() {
     if (!holdingRef.current && rafRef.current === null) return;
+    const elapsed = performance.now() - startRef.current;
     holdingRef.current = false;
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -50,6 +52,10 @@ export function HoldToConfirmButton({
     }
     setHolding(false);
     setProgress(0);
+    if (elapsed > 20 && elapsed < durationMs && !completedRef.current) {
+      setEarlyHint(true);
+      setTimeout(() => setEarlyHint(false), 1600);
+    }
   }
 
   async function triggerConfirm() {
@@ -134,7 +140,9 @@ export function HoldToConfirmButton({
       ? "Processing…"
       : holding
         ? holdingLabel
-        : label;
+        : earlyHint
+          ? "Press & hold to confirm"
+          : label;
 
   return (
     <button

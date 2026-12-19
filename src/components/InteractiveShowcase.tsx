@@ -8,6 +8,7 @@ import { buildCompatibilityGraph, checkFeasibility } from "@/lib/matching/feasib
 import { repairMatchingAfterDropout } from "@/lib/matching/repair";
 import type { ExclusionRule, Participant } from "@/lib/types";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
+import { HolidayAirmailStripe, SantaMark } from "./ui/HolidayMotifs";
 
 type ShowcaseTab = "exclusions" | "dropout" | "giftfit";
 
@@ -207,15 +208,16 @@ export function InteractiveShowcase() {
   return (
     <section className="min-w-0 space-y-6 lg:pt-1">
       <div>
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-          <span>Remote Exchange · 2026</span>
-          <span className="h-px flex-1 bg-black/15" />
+        <div className="flex items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-danger">
+          <SantaMark className="h-8 w-8" />
+          <span>Try it live</span>
+          <span className="h-px flex-1 bg-gold/30" />
         </div>
 
         <div className="mt-3.5 overflow-hidden">
-          <h1 className="animate-mask-wipe font-serif text-[34px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[42px]">
-            Fair matching that survives dropouts.
-          </h1>
+          <h2 className="animate-mask-wipe font-serif text-[32px] font-medium leading-[1.08] tracking-[-0.025em] text-ink sm:text-[40px]">
+            Test the planner before creating your room.
+          </h2>
         </div>
 
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-muted">
@@ -225,7 +227,9 @@ export function InteractiveShowcase() {
       </div>
 
       {/* Interactive Feature Lab */}
-      <div className="min-w-0 overflow-hidden rounded-xl border border-black/15 bg-white p-4 sm:p-5">
+      <div className="card-pine min-w-0 overflow-hidden rounded-2xl border-2 shadow-[0_18px_42px_-20px_rgba(20,96,52,0.28)]">
+        <HolidayAirmailStripe heightClass="h-[4px]" />
+        <div className="p-4 sm:p-5">
         <SegmentedPillTabs<ShowcaseTab>
           items={[
             {
@@ -267,7 +271,7 @@ export function InteractiveShowcase() {
                       key={opt.id}
                       type="button"
                       onClick={() => toggleExclusion(opt.id)}
-                      className={`rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                      className={`rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                         active
                           ? "border-red-300 bg-red-50 text-danger"
                           : "border-black/10 bg-surface text-ink-muted hover:text-ink"
@@ -396,7 +400,7 @@ export function InteractiveShowcase() {
                           prev === person.id ? "" : person.id
                         )
                       }
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                         isDropped
                           ? "border-red-300 bg-red-50 text-danger"
                           : "border-black/10 bg-surface text-ink-muted hover:text-ink"
@@ -411,7 +415,7 @@ export function InteractiveShowcase() {
                   <button
                     type="button"
                     onClick={() => setDroppedId("")}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 font-mono text-[11px] text-ink-muted hover:text-ink"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 font-mono text-xs text-ink-muted hover:text-ink"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Reset
@@ -442,12 +446,12 @@ export function InteractiveShowcase() {
                     >
                       <span className="font-medium text-ink">
                         {giver.name}{" "}
-                        <span className="font-mono text-[10px] text-ink-muted">
+                        <span className="font-mono text-xs text-ink-muted">
                           {giver.city}
                         </span>
                       </span>
                       {isDropped ? (
-                        <span className="font-mono text-[11px] text-danger">
+                        <span className="font-mono text-xs text-danger">
                           Stepped out
                         </span>
                       ) : (
@@ -457,7 +461,7 @@ export function InteractiveShowcase() {
                             {receiver?.name}
                           </span>
                           <span
-                            className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                            className={`rounded-full px-2 py-0.5 font-mono text-xs ${
                               changed
                                 ? "bg-accent text-white"
                                 : "bg-black/5 text-ink-muted"
@@ -490,7 +494,7 @@ export function InteractiveShowcase() {
               className="mt-4 space-y-3"
             >
               <div className="rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-accent">
+                <span className="font-mono text-xs uppercase tracking-wider text-accent">
                   Sample Profile · Maya (Dubai)
                 </span>
                 <p className="mt-0.5">
@@ -513,7 +517,7 @@ export function InteractiveShowcase() {
                     key={sample}
                     type="button"
                     onClick={() => setGiftIdea(sample)}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                    className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
                       giftIdea === sample
                         ? "border-accent bg-accent text-white"
                         : "border-black/10 bg-surface text-ink-muted hover:text-ink"
@@ -551,6 +555,7 @@ export function InteractiveShowcase() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </section>
   );

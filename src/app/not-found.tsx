@@ -11,7 +11,7 @@ export default function NotFound() {
           <div className="mb-3 flex justify-center">
             <BrandLogo size="lg" />
           </div>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
             404 · Page Not Found
           </p>
 

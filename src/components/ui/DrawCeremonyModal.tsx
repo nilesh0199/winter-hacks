@@ -132,18 +132,18 @@ export function DrawCeremonyModal({
               })}
             </div>
 
-            <div className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent">
+            <div className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
               <Sparkles className="h-3 w-3" />
-              AES-256-GCM Blind Seal Complete
+              Draw Sealed &amp; Ready
             </div>
 
             <h2 className="mt-3 font-serif text-2xl font-medium tracking-tight text-ink">
               All {participantCount} Secret Santas paired!
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-              Every match is tucked inside its own private dispatch — even you as
-              the organizer cannot peek. Copy all invite links now or nudge
-              individual Santas from the tracker.
+              Every match is tucked inside its own private envelope — not even
+              you as the host can peek. Share the room link so everyone enters
+              their name and opens their envelope!
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
@@ -158,7 +158,7 @@ export function DrawCeremonyModal({
                   ) : (
                     <Copy className="h-4 w-4 text-accent" />
                   )}
-                  <span>{copiedAll ? "All links copied" : "Copy all links"}</span>
+                  <span>{copiedAll ? "Room link copied" : "Copy room link"}</span>
                 </button>
               )}
               <button

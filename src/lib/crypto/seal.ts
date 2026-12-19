@@ -24,10 +24,10 @@ export function hashPin(pin: string, salt: string): string {
 
 export function verifyPin(pin: string, salt: string, expectedHash: string): boolean {
   const candidate = hashPin(pin, salt);
-  return crypto.timingSafeEqual(
-    Buffer.from(candidate, "hex"),
-    Buffer.from(expectedHash, "hex")
-  );
+  const a = Buffer.from(candidate, "hex");
+  const b = Buffer.from(expectedHash, "hex");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }
 
 /**

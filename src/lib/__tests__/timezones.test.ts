@@ -3,6 +3,7 @@ import {
   convertHostMomentToViewerZone,
   formatBudget,
   formatOffsetDelta,
+  getDefaultExchangeDates,
   getTimezoneOffsetMinutes,
   TIMEZONE_OPTIONS,
   validateExchangeDates,
@@ -57,5 +58,15 @@ describe("Indian-first Timezone & Currency Utilities", () => {
     expect(validateExchangeDates("2026-12-25", "2026-12-25")).toBeNull();
     const err = validateExchangeDates("2026-12-28", "2026-12-25");
     expect(err).toContain("cannot be after the gift opening date");
+  });
+
+  it("generates future default shipping and gift-opening dates", () => {
+    const base = new Date("2026-12-18T10:00:00Z");
+    const defaults = getDefaultExchangeDates(base);
+    expect(defaults.shippingDeadline).toBe("2026-12-25");
+    expect(defaults.exchangeDate).toBe("2027-01-01");
+    expect(
+      validateExchangeDates(defaults.shippingDeadline, defaults.exchangeDate)
+    ).toBeNull();
   });
 });

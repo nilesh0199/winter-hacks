@@ -67,4 +67,26 @@ describe("Zero-Waste Gift Fit Analyzer", () => {
     expect(report.verdict).toBe("mismatch");
     expect(report.alternatives.length).toBe(3);
   });
+
+  it("uses Vibe Quiz answers to score fit and flags empty profiles", () => {
+    const coffeeMatch = analyzeGiftFitDeterministically({
+      proposedGift: "Single-origin coffee beans",
+      budgetAmount: 1000,
+      currency: "INR",
+      recipientVibeQuiz: { brew: "coffee", treat: "sweet" },
+      recipientWishlist: [],
+    });
+    expect(coffeeMatch.score).toBeGreaterThanOrEqual(75);
+    expect(coffeeMatch.profileEmpty).toBe(false);
+
+    const empty = analyzeGiftFitDeterministically({
+      proposedGift: "Desk lamp",
+      budgetAmount: 1000,
+      currency: "INR",
+      recipientCity: "Pune",
+      recipientWishlist: [],
+    });
+    expect(empty.profileEmpty).toBe(true);
+    expect(empty.alternatives[0]?.title).toContain("Gift Chat");
+  });
 });

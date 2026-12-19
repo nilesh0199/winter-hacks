@@ -1,4 +1,5 @@
 import { formatBudget } from "../currencies";
+import { summarizeVibeQuiz } from "../festive";
 import type { WishlistItem } from "../types";
 
 export type GiftFitVerdict = "great" | "caution" | "mismatch";
@@ -17,6 +18,7 @@ export interface GiftFitReport {
   reasons: string[];
   wasteRisks: string[];
   alternatives: GiftAlternative[];
+  profileEmpty?: boolean;
   poweredBy: "gemini" | "openai" | "smart-analyzer";
 }
 
@@ -27,6 +29,7 @@ export interface GiftCheckContext {
   currency: string;
   recipientCity?: string;
   recipientPreferences?: string;
+  recipientVibeQuiz?: Record<string, string>;
   recipientWishlist: WishlistItem[];
   giverCity?: string;
 }
@@ -162,17 +165,93 @@ export function analyzeGiftFitDeterministically(
 ): GiftFitReport {
   const giftLower = ctx.proposedGift.toLowerCase().trim();
   const prefsLower = (ctx.recipientPreferences ?? "").toLowerCase();
+  const vibeSummary = summarizeVibeQuiz(ctx.recipientVibeQuiz);
+  const vibeLower = vibeSummary.toLowerCase();
   const wishlistText = ctx.recipientWishlist
     .map((w) => `${w.title} ${w.notes ?? ""}`)
     .join(" ")
     .toLowerCase();
 
-  const combinedProfile = `${prefsLower} ${wishlistText}`.trim();
+  const combinedProfile = `${prefsLower} ${vibeLower} ${wishlistText}`.trim();
+  const profileEmpty = combinedProfile.length === 0;
   const budgetLabel = formatBudget(ctx.budgetAmount, ctx.currency);
 
   let score = 62;
   const reasons: string[] = [];
   const wasteRisks: string[] = [];
+
+  // Vibe quiz quick alignment
+  if (ctx.recipientVibeQuiz) {
+    const q = ctx.recipientVibeQuiz;
+    if (
+      q.brew === "coffee" &&
+      ["coffee", "espresso", "bean", "mug", "pour"].some((w) =>
+        giftLower.includes(w)
+      )
+    ) {
+      score += 18;
+      reasons.push("Matches their Vibe Quiz pick: Coffee lover.");
+    }
+    if (
+      q.brew === "tea" &&
+      ["tea", "matcha", "cocoa", "chocolate", "kettle"].some((w) =>
+        giftLower.includes(w)
+      )
+    ) {
+      score += 18;
+      reasons.push("Matches their Vibe Quiz pick: Tea / Cocoa lover.");
+    }
+    if (
+      q.treat === "sweet" &&
+      ["chocolate", "cookie", "sweet", "candy", "truffle", "brownie", "cocoa"].some(
+        (w) => giftLower.includes(w)
+      )
+    ) {
+      score += 14;
+      reasons.push("Fits their sweet-treat preference from the Vibe Quiz.");
+    }
+    if (
+      q.treat === "savory" &&
+      ["chocolate", "candy", "sweet", "cake", "cookie"].some((w) =>
+        giftLower.includes(w)
+      )
+    ) {
+      score -= 14;
+      wasteRisks.push("They picked Savory over Sweet in their Vibe Quiz.");
+    }
+    if (
+      q.weekend === "outdoors" &&
+      ["travel", "bottle", "pack", "hike", "cap", "bag", "trip"].some((w) =>
+        giftLower.includes(w)
+      )
+    ) {
+      score += 14;
+      reasons.push("Great match for their Outdoors & Travel vibe.");
+    }
+    if (
+      q.weekend === "cozy" &&
+      ["blanket", "sock", "hoodie", "book", "tea", "candle", "journal", "lamp"].some(
+        (w) => giftLower.includes(w)
+      )
+    ) {
+      score += 12;
+      reasons.push("Fits their Cozy-at-Home weekend style.");
+    }
+    if (
+      q.surprise === "wishlist" &&
+      ctx.recipientWishlist.length > 0 &&
+      !ctx.recipientWishlist.some((w) =>
+        tokenize(giftLower).some((t) =>
+          tokenize(`${w.title} ${w.notes ?? ""}`).includes(t)
+        )
+      )
+    ) {
+      score -= 10;
+      wasteRisks.push(
+        "They prefer sticking close to their wishlist — compare with items they saved."
+      );
+    }
+  }
 
   // 1. Check direct wishlist match
   const giftTokens = tokenize(giftLower);
@@ -308,29 +387,57 @@ export function analyzeGiftFitDeterministically(
     }
   }
 
-  const fallbacks: GiftAlternative[] = [
-    {
-      id: "alt-experience",
-      title: "Local experience, cafe, or bookstore voucher",
-      reason:
-        "Digital or local vouchers eliminate shipping damage and guarantee zero clutter.",
-      estimatedBudget: budgetLabel,
-    },
-    {
-      id: "alt-consumable",
-      title: "Gourmet pantry / artisanal snack box (allergy-checked)",
-      reason:
-        "High-quality consumables get enjoyed right away instead of collecting dust.",
-      estimatedBudget: budgetLabel,
-    },
-    {
-      id: "alt-ask",
-      title: "Quick anonymous hint check via Gift Chat",
-      reason:
-        "Ask one subtle question about color, size, or favorite brand before buying.",
-      estimatedBudget: budgetLabel,
-    },
-  ];
+  const fallbacks: GiftAlternative[] = profileEmpty
+    ? [
+        {
+          id: "alt-ask",
+          title: "Send a quick anonymous nudge in Gift Chat",
+          reason:
+            "They haven't added wishlist hints or Vibe Quiz answers yet — one fast clue beats guessing.",
+          estimatedBudget: budgetLabel,
+        },
+        {
+          id: "alt-experience",
+          title: ctx.recipientCity
+            ? `Local cafe, bookstore, or event voucher in ${ctx.recipientCity}`
+            : "Digital cafe, bookstore, or streaming voucher",
+          reason:
+            "Zero shipping delay and zero risk of sitting unused on a shelf.",
+          estimatedBudget: budgetLabel,
+        },
+        {
+          id: "alt-consumable",
+          title: "Allergy-checked gourmet snack or coffee/tea taster box",
+          reason:
+            "Small-batch consumables are enjoyed quickly and leave zero clutter.",
+          estimatedBudget: budgetLabel,
+        },
+      ]
+    : [
+        {
+          id: "alt-experience",
+          title: ctx.recipientCity
+            ? `Local experience or bookstore voucher in ${ctx.recipientCity}`
+            : "Local experience, cafe, or bookstore voucher",
+          reason:
+            "Digital or local vouchers eliminate shipping damage and guarantee zero clutter.",
+          estimatedBudget: budgetLabel,
+        },
+        {
+          id: "alt-consumable",
+          title: "Gourmet pantry / artisanal snack box (allergy-checked)",
+          reason:
+            "High-quality consumables get enjoyed right away instead of collecting dust.",
+          estimatedBudget: budgetLabel,
+        },
+        {
+          id: "alt-ask",
+          title: "Quick anonymous hint check via Gift Chat",
+          reason:
+            "Ask one subtle question about color, size, or favorite brand before buying.",
+          estimatedBudget: budgetLabel,
+        },
+      ];
 
   for (const fb of fallbacks) {
     if (alternatives.length >= 3) break;
@@ -344,6 +451,7 @@ export function analyzeGiftFitDeterministically(
     reasons,
     wasteRisks,
     alternatives: alternatives.slice(0, 3),
+    profileEmpty,
     poweredBy: "smart-analyzer",
   };
 }
@@ -369,7 +477,8 @@ Estimated price: ${ctx.proposedPrice ?? "unspecified"} ${ctx.currency}
 Group budget: ${ctx.budgetAmount} ${ctx.currency}
 Recipient city: ${ctx.recipientCity ?? "unspecified"}
 Recipient preferences/allergies: ${ctx.recipientPreferences ?? "none provided"}
-Recipient wishlist: ${JSON.stringify(ctx.recipientWishlist.map((w) => ({ title: w.title, notes: w.notes })))}`;
+Recipient vibe quiz: ${summarizeVibeQuiz(ctx.recipientVibeQuiz) || "not completed"}
+Recipient wishlist: ${JSON.stringify(ctx.recipientWishlist.map((w) => ({ title: w.title, notes: w.notes, priceHint: w.priceHint })))}`;
 
   const normalizeReport = (
     parsed: Partial<GiftFitReport>,

@@ -65,6 +65,7 @@ export async function POST(
     currency: exchange.currency,
     recipientCity: recipient.city,
     recipientPreferences: recipient.preferences,
+    recipientVibeQuiz: recipient.vibeQuiz,
     recipientWishlist: recipient.wishlist,
     giverCity: self.city,
   });

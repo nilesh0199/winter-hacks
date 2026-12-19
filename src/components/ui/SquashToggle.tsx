@@ -43,7 +43,7 @@ export function SquashToggle({
       <div>
         <span className="text-xs font-medium text-ink">{label}</span>
         {description && (
-          <p className="text-[11px] text-ink-muted">{description}</p>
+          <p className="text-xs text-ink-muted">{description}</p>
         )}
       </div>
       <span
