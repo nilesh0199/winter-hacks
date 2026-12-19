@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import "./site.css";
 
@@ -51,11 +51,10 @@ function Icon({ name }: { name: IconName }) {
 /**
  * Floating glass oval navigation.
  * - Constant-size desktop tabs eliminate layout reflow during switches.
- * - Clicking a tab starts a slow, silky 560ms bubble glide immediately without
- *   waiting for Next.js route compilation, and prefetches every tab route.
+ * - Clicking a tab starts a smooth 540ms bubble glide immediately while Next.js
+ *   `<Link prefetch>` handles route preloading cleanly in production.
  */
 export function SiteNav({ right }: { right?: React.ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname() || "/";
   const routeActive = Math.max(
     0,
@@ -69,19 +68,6 @@ export function SiteNav({ right }: { right?: React.ReactNode }) {
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
   const mountedRef = useRef(false);
   const [mode, setMode] = useState<"top" | "down" | "up">("top");
-
-  // Warm all marketing routes so tab content swaps feel immediate.
-  useEffect(() => {
-    TABS.forEach((t) => {
-      if (t.href !== pathname) {
-        try {
-          router.prefetch(t.href);
-        } catch {
-          // Ignore prefetch errors in offline/dev states.
-        }
-      }
-    });
-  }, [router, pathname]);
 
   // Clear optimistic pending selection once Next.js route catches up.
   useEffect(() => {

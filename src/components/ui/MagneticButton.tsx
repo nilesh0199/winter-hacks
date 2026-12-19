@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -10,7 +10,8 @@ interface MagneticButtonProps {
 
 /**
  * Magnetic wrapper (UI Motion PDF Part A #3 & React Bits):
- * Shifts subtly toward the cursor on desktop pointers; skips touch & reduced-motion.
+ * Shifts subtly toward the cursor via direct DOM transforms (zero React re-renders);
+ * skips touch & reduced-motion.
  */
 export function MagneticWrap({
   children,
@@ -18,7 +19,6 @@ export function MagneticWrap({
   className = "",
 }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     if (
@@ -33,11 +33,15 @@ export function MagneticWrap({
     const rect = el.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
-    setOffset({ x: dx * strength, y: dy * strength });
+    el.style.transition = "transform 80ms ease-out";
+    el.style.transform = `translate3d(${(dx * strength).toFixed(2)}px, ${(dy * strength).toFixed(2)}px, 0)`;
   }
 
   function handleMouseLeave() {
-    setOffset({ x: 0, y: 0 });
+    const el = ref.current;
+    if (!el) return;
+    el.style.transition = "transform 280ms cubic-bezier(0.3, 1.4, 0.5, 1)";
+    el.style.transform = "translate3d(0, 0, 0)";
   }
 
   return (
@@ -46,13 +50,6 @@ export function MagneticWrap({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={`inline-block ${className}`}
-      style={{
-        transform: `translate(${offset.x}px, ${offset.y}px)`,
-        transition:
-          offset.x === 0 && offset.y === 0
-            ? "transform 280ms cubic-bezier(0.3, 1.4, 0.5, 1)"
-            : "transform 80ms ease-out",
-      }}
     >
       {children}
     </div>
