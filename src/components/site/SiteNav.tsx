@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import "./site.css";
 
@@ -40,9 +40,9 @@ const ICONS: Record<IconName, React.ReactNode> = {
   ),
 };
 
-function Icon({ name, pop }: { name: IconName; pop: boolean }) {
+function Icon({ name }: { name: IconName }) {
   return (
-    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" className={`site-nav__icon${pop ? " site-nav__icon--pop" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" className="site-nav__icon" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
       {ICONS[name]}
     </svg>
   );
@@ -50,12 +50,12 @@ function Icon({ name, pop }: { name: IconName; pop: boolean }) {
 
 /**
  * Floating glass oval navigation.
- * - Constant-size desktop tabs eliminate layout thrashing on switch.
- * - Instant optimistic selection slides the glossy dark pill immediately on click,
- *   without waiting for the Next.js route transition to complete.
- * - Single CSS transform + width transition runs smoothly on the compositor.
+ * - Constant-size desktop tabs eliminate layout reflow during switches.
+ * - Clicking a tab starts a slow, silky 560ms bubble glide immediately without
+ *   waiting for Next.js route compilation, and prefetches every tab route.
  */
 export function SiteNav({ right }: { right?: React.ReactNode }) {
+  const router = useRouter();
   const pathname = usePathname() || "/";
   const routeActive = Math.max(
     0,
@@ -69,6 +69,19 @@ export function SiteNav({ right }: { right?: React.ReactNode }) {
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
   const mountedRef = useRef(false);
   const [mode, setMode] = useState<"top" | "down" | "up">("top");
+
+  // Warm all marketing routes so tab content swaps feel immediate.
+  useEffect(() => {
+    TABS.forEach((t) => {
+      if (t.href !== pathname) {
+        try {
+          router.prefetch(t.href);
+        } catch {
+          // Ignore prefetch errors in offline/dev states.
+        }
+      }
+    });
+  }, [router, pathname]);
 
   // Clear optimistic pending selection once Next.js route catches up.
   useEffect(() => {
@@ -162,7 +175,7 @@ export function SiteNav({ right }: { right?: React.ReactNode }) {
                   setPendingIndex(i);
                 }}
               >
-                <Icon key={on ? `on-${t.href}` : t.href} name={t.icon} pop={on} />
+                <Icon name={t.icon} />
                 <span className="site-nav__label">{t.label}</span>
               </Link>
             );
