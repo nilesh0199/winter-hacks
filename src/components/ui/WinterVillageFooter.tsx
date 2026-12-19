@@ -132,9 +132,9 @@ export function WinterVillageFooter({ noTopMargin = false }: { noTopMargin?: boo
                   className="h-9 w-9 rounded-full object-cover ring-2 ring-[#FCE6A6]/75 shadow-lg sm:h-12 sm:w-12"
                 />
                 <img
-                  src="/festive/hero-gift.png"
+                  src="/festive/hero-elf.jpg"
                   alt=""
-                  className="h-8 w-8 rounded-full object-cover ring-2 ring-[#FCE6A6]/70 shadow-lg sm:h-10 sm:w-10"
+                  className="h-9 w-9 rounded-full object-cover object-top ring-2 ring-[#FCE6A6]/75 shadow-lg sm:h-11 sm:w-11"
                 />
                 <img
                   src="/festive/hero-snowman.png"
@@ -201,9 +201,6 @@ export function WinterVillageFooter({ noTopMargin = false }: { noTopMargin?: boo
             style={{ color: subTextColor }}
           >
             <div className="flex items-center gap-2">
-              <span className="uppercase tracking-[0.14em] opacity-75">
-                Team
-              </span>
               <span
                 className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-medium tracking-tight ${
                   night
@@ -217,7 +214,7 @@ export function WinterVillageFooter({ noTopMargin = false }: { noTopMargin?: boo
                     night ? "bg-[#EF4444]" : "bg-danger"
                   }`}
                 />
-                Bugging Bad
+                Team: Bugging Bad
               </span>
             </div>
             <span className="tracking-[0.06em]">

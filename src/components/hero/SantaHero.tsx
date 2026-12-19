@@ -101,9 +101,12 @@ export function SantaHero({ assets = DEFAULT_ASSETS }: { assets?: typeof DEFAULT
             <span className="santa-hero__line santa-hero__who" style={{ animationDelay: "160ms" }}>
               who’s your{" "}
               <span className="santa-hero__santa">
-                Santa?
-                <Hat />
-                <Sparks />
+                Santa
+                <span className="santa-hero__q">
+                  ?
+                  <Hat />
+                  <Sparks />
+                </span>
               </span>
             </span>
           </h1>
@@ -121,7 +124,7 @@ export function SantaHero({ assets = DEFAULT_ASSETS }: { assets?: typeof DEFAULT
                 <Arrow />
               </Link>
             </MagneticWrap>
-            <Link className="santa-hero__btn santa-hero__btn--glass" href="/how-it-works">
+            <Link className="santa-hero__btn santa-hero__btn--glass" href="/how">
               <Play />
               How it works
             </Link>

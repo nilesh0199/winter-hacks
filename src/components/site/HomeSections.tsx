@@ -30,12 +30,7 @@ function useInView<T extends HTMLElement>() {
 }
 
 function StatementHeading({ text, className = "" }: { text: string; className?: string }) {
-  const ref = useInView<HTMLHeadingElement>();
-  return (
-    <h2 ref={ref} className={`hs-rise ${className}`}>
-      {text}
-    </h2>
-  );
+  return <h2 className={className}>{text}</h2>;
 }
 
 function spotlight(e: React.PointerEvent<HTMLElement>) {
@@ -233,7 +228,9 @@ function CycleArt() {
 function TicketArt() {
   return (
     <div className="hs-bcard hs-bcard--ticket" aria-hidden="true">
-      <img src="/festive/hero-gift.png" alt="" className="hs-ticket-img" />
+      <div className="hs-ticket-media">
+        <img src="/santa/gift-red.webp" alt="" className="hs-ticket-img" />
+      </div>
       <div className="hs-ticket-body">
         <span className="hs-ticket-kicker">
           <Lock size={11} strokeWidth={2.4} />
@@ -385,7 +382,7 @@ export function HomeSections() {
               </li>
             ))}
           </ol>
-          <Link href="/how-it-works" className="hs-link">
+          <Link href="/how" className="hs-link">
             See the full walkthrough <Arrow />
           </Link>
         </div>

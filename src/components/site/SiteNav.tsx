@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/ui/BrandLogo";
@@ -10,7 +10,7 @@ type IconName = "home" | "route" | "spark" | "shield" | "help";
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Home", icon: "home" },
-  { href: "/how-it-works", label: "How it works", icon: "route" },
+  { href: "/how", label: "How it works", icon: "route" },
   { href: "/features", label: "Features", icon: "spark" },
   { href: "/privacy", label: "Privacy", icon: "shield" },
   { href: "/faq", label: "FAQ", icon: "help" },
@@ -42,75 +42,70 @@ const ICONS: Record<IconName, React.ReactNode> = {
 
 function Icon({ name, pop }: { name: IconName; pop: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={`site-nav__icon${pop ? " site-nav__icon--pop" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" className={`site-nav__icon${pop ? " site-nav__icon--pop" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
       {ICONS[name]}
     </svg>
   );
 }
 
-const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt));
-
 /**
  * Floating glass oval navigation.
- * - The active tab grows, gets a bigger label, and a dark pill glides to it.
- * - Scrolling down tucks it away (mobile) or compacts it (desktop); scrolling up brings it back.
- * - Tapping the active tab scrolls to the top. Respects reduced motion.
+ * - Constant-size desktop tabs eliminate layout thrashing on switch.
+ * - Instant optimistic selection slides the glossy dark pill immediately on click,
+ *   without waiting for the Next.js route transition to complete.
+ * - Single CSS transform + width transition runs smoothly on the compositor.
  */
 export function SiteNav({ right }: { right?: React.ReactNode }) {
   const pathname = usePathname() || "/";
-  const active = Math.max(
+  const routeActive = Math.max(
     0,
     TABS.findIndex((t) => (t.href === "/" ? pathname === "/" : pathname === t.href || pathname.startsWith(`${t.href}/`)))
   );
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
+  const active = pendingIndex ?? routeActive;
+
   const nav = useRef<HTMLElement>(null);
   const glide = useRef<HTMLSpanElement>(null);
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const state = useRef({ x: 0, w: 0, init: false, raf: 0 });
+  const mountedRef = useRef(false);
   const [mode, setMode] = useState<"top" | "down" | "up">("top");
 
-  const follow = useCallback(() => {
-    const s = state.current;
-    cancelAnimationFrame(s.raf);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
-    let last = start;
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      const el = tabs.current[active];
-      const g = glide.current;
-      if (!el || !g) return;
-      const tx = el.offsetLeft;
-      const tw = el.offsetWidth;
-      if (!s.init || reduce) {
-        s.x = tx; s.w = tw; s.init = true;
-      } else {
-        s.x = damp(s.x, tx, 15, dt);
-        s.w = damp(s.w, tw, 15, dt);
-      }
-      // Liquid feel: the indicator stretches while it travels, then settles back to its natural size.
-      const stretch = Math.min(Math.abs(tx - s.x) / 180, 0.26);
-      g.style.transform = `translate3d(${s.x}px,0,0) scale(${1 + stretch}, ${1 - stretch * 0.4})`;
-      g.style.width = `${s.w}px`;
-      g.style.opacity = "1";
-      // keep following while the tabs themselves are still resizing
-      if (Math.abs(s.x - tx) > 0.4 || Math.abs(s.w - tw) > 0.4 || now - start < 520) s.raf = requestAnimationFrame(tick);
-    };
-    s.raf = requestAnimationFrame(tick);
+  // Clear optimistic pending selection once Next.js route catches up.
+  useEffect(() => {
+    setPendingIndex(null);
+  }, [pathname]);
+
+  const placeGlide = useCallback((instant = false) => {
+    const el = tabs.current[active];
+    const g = glide.current;
+    if (!el || !g) return;
+    if (instant) {
+      g.style.transition = "none";
+    } else {
+      g.style.transition = "";
+    }
+    g.style.transform = `translate3d(${el.offsetLeft}px, 0, 0)`;
+    g.style.width = `${el.offsetWidth}px`;
+    g.style.opacity = "1";
+    if (instant) {
+      // Flush style once so subsequent switches animate smoothly.
+      void g.offsetWidth;
+      g.style.transition = "";
+    }
   }, [active]);
 
-  useEffect(() => {
-    follow();
-    return () => cancelAnimationFrame(state.current.raf);
-  }, [follow]);
+  useLayoutEffect(() => {
+    const instant = !mountedRef.current;
+    mountedRef.current = true;
+    placeGlide(instant);
+  }, [placeGlide]);
 
   useEffect(() => {
-    if (!nav.current) return;
-    const ro = new ResizeObserver(follow);
-    ro.observe(nav.current);
-    document.fonts?.ready.then(follow).catch(() => undefined);
-    return () => ro.disconnect();
-  }, [follow]);
+    const onResize = () => placeGlide(true);
+    window.addEventListener("resize", onResize, { passive: true });
+    document.fonts?.ready.then(() => placeGlide(true)).catch(() => undefined);
+    return () => window.removeEventListener("resize", onResize);
+  }, [placeGlide]);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -153,18 +148,21 @@ export function SiteNav({ right }: { right?: React.ReactNode }) {
               <Link
                 key={t.href}
                 href={t.href}
+                prefetch
                 ref={(el) => { tabs.current[i] = el; }}
                 className="site-nav__tab"
                 data-active={on ? "1" : "0"}
-                aria-current={on ? "page" : undefined}
+                aria-current={i === routeActive ? "page" : undefined}
                 onClick={(e) => {
-                  if (on) {
+                  if (i === routeActive && pendingIndex === null) {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
                   }
+                  setPendingIndex(i);
                 }}
               >
-                <Icon key={on ? pathname : t.href} name={t.icon} pop={on} />
+                <Icon key={on ? `on-${t.href}` : t.href} name={t.icon} pop={on} />
                 <span className="site-nav__label">{t.label}</span>
               </Link>
             );
