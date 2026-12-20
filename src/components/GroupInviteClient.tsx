@@ -27,6 +27,7 @@ import {
   SantaMark,
 } from "./ui/HolidayMotifs";
 import { MagneticWrap } from "./ui/MagneticButton";
+import { PasswordInput } from "./ui/PasswordInput";
 import { GroupInviteSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
 import { VibeQuizPicker } from "./ui/VibeQuizPicker";
@@ -463,13 +464,14 @@ export function GroupInviteClient({
                       ? "Your 4-digit PIN (or choose one if first time)"
                       : "Your 4-digit PIN (required unless signed in)"}
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   inputMode="numeric"
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
                   placeholder="4+ digits so nobody else can open your link"
-                  className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+                  toggleLabel="PIN"
+                  wrapperClassName="mt-1.5"
+                  className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
                 />
               </div>
 

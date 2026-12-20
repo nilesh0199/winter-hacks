@@ -64,6 +64,7 @@ import {
   SantaMark,
 } from "./ui/HolidayMotifs";
 import { LiquidShortlistButton } from "./ui/LiquidShortlistButton";
+import { PasswordInput } from "./ui/PasswordInput";
 import { ParticipantSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
 import {
@@ -1014,8 +1015,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                 ? "Nobody should be able to open your match just from pasting the link. Set a 4+ digit PIN (or lock it to your account) to enter."
                 : `${pinMeta.exchangeTitle || "Secret Santa"} · Enter your personal PIN to unlock your match.`}
             </p>
-            <input
-              type="password"
+            <PasswordInput
               inputMode="numeric"
               value={pinInput}
               onChange={(e) => {
@@ -1025,7 +1025,9 @@ export function ParticipantPortal({ token }: { token: string }) {
               placeholder={
                 setupLockMode ? "Create 4+ digit PIN" : "Enter personal PIN"
               }
-              className="mt-4 w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
+              toggleLabel="PIN"
+              wrapperClassName="mt-4"
+              className="w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
             />
             {error && (
               <p className="mt-2 rounded-lg border border-danger/30 bg-danger-soft/50 px-3 py-2 text-xs text-danger">
@@ -2227,8 +2229,7 @@ export function ParticipantPortal({ token }: { token: string }) {
                   onChange={(e) => setDeliveryNotes(e.target.value)}
                   className="rounded-xl border border-black/10 bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:bg-white sm:col-span-2"
                 />
-                <input
-                  type="password"
+                <PasswordInput
                   inputMode="numeric"
                   placeholder={
                     data.self.hasPin
@@ -2237,7 +2238,9 @@ export function ParticipantPortal({ token }: { token: string }) {
                   }
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
-                  className="rounded-xl border border-black/10 bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:bg-white sm:col-span-2"
+                  toggleLabel="personal PIN"
+                  wrapperClassName="sm:col-span-2"
+                  className="w-full rounded-xl border border-black/10 bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
                 />
               </div>
                 </div>

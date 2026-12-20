@@ -52,6 +52,7 @@ import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
 import { Modal } from "./ui/Modal";
 import { OrganizerMissionStrip } from "./ui/OrganizerMissionStrip";
 import { OriginMenu } from "./ui/OriginMenu";
+import { PasswordInput } from "./ui/PasswordInput";
 import { OrganizerSkeleton } from "./ui/SkeletonCard";
 import { SleepingCatIllustration } from "./ui/SleepingCatIllustration";
 import {
@@ -600,8 +601,7 @@ export function OrganizerDashboard({
                       ? "Protect this room with a host passcode (4+ chars) or link it to your account before opening the dashboard."
                       : "Enter your host passcode to unlock participant links, rules, and draw controls."}
                   </p>
-                  <input
-                    type="password"
+                  <PasswordInput
                     value={gatePin}
                     onChange={(e) => {
                       setGatePin(e.target.value);
@@ -612,7 +612,8 @@ export function OrganizerDashboard({
                         ? "Create host passcode (4+ chars)"
                         : "Enter host passcode"
                     }
-                    className="w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+                    toggleLabel="host passcode"
+                    className="w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
                   />
                   {error && (
                     <p className="rounded-lg border border-danger/30 bg-danger-soft/50 px-3 py-2 text-xs text-danger">
@@ -1579,8 +1580,7 @@ export function OrganizerDashboard({
                 onSubmit={handleSaveOrganizerPin}
                 className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-4"
               >
-                <input
-                  type="password"
+                <PasswordInput
                   value={fallbackPinInput}
                   onChange={(e) => setFallbackPinInput(e.target.value)}
                   placeholder={
@@ -1588,7 +1588,9 @@ export function OrganizerDashboard({
                       ? "Update organizer recovery passcode (4+ chars)"
                       : "Set optional organizer recovery passcode (4+ chars)"
                   }
-                  className="min-w-[240px] flex-1 rounded-xl border border-black/10 bg-surface px-3.5 py-2 text-xs outline-none focus:border-accent focus:bg-white"
+                  toggleLabel="organizer passcode"
+                  wrapperClassName="min-w-[240px] flex-1"
+                  className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2 text-xs text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
                 />
                 <button
                   type="submit"

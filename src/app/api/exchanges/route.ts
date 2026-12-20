@@ -70,20 +70,19 @@ export async function POST(req: NextRequest) {
         updatedAt: now,
       }));
 
-    const exchangeId = generateId("ex");
-    const pinRaw = (body.organizerPin ?? "").trim();
     const session = await getSessionUser(req);
-
-    // Require either a signed-in account OR a 4+ char host passcode so bare URLs can't open new rooms
-    if (!session && pinRaw.length < 4) {
+    if (!session) {
       return NextResponse.json(
         {
           error:
-            "Set a host passcode (4+ characters) or sign in first so nobody can open your dashboard just from the link.",
+            "Please sign in or create an account first so your exchange stays linked to your account and never gets lost.",
         },
-        { status: 400 }
+        { status: 401 }
       );
     }
+
+    const exchangeId = generateId("ex");
+    const pinRaw = (body.organizerPin ?? "").trim();
 
     const defaults = getDefaultExchangeDates();
     const organizerPinHash =

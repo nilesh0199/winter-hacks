@@ -8,6 +8,7 @@ import {
   type RecentExchangeEntry,
 } from "@/lib/recentExchanges";
 import { Modal } from "./ui/Modal";
+import { PasswordInput } from "./ui/PasswordInput";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
 
 type ResumeTab = "participant" | "organizer" | "link";
@@ -165,13 +166,13 @@ export function ResumeAccessModal({
                 className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
               />
               {(needsParticipantPin || participantPin) && (
-                <input
-                  type="password"
+                <PasswordInput
                   inputMode="numeric"
                   value={participantPin}
                   onChange={(e) => setParticipantPin(e.target.value)}
                   placeholder="Personal PIN (4+ digits)"
-                  className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
+                  toggleLabel="PIN"
+                  className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
                 />
               )}
             </>
@@ -186,12 +187,12 @@ export function ResumeAccessModal({
                 placeholder="Group Code (e.g. GIFT-4821)"
                 className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm uppercase outline-none focus:border-accent focus:bg-white"
               />
-              <input
-                type="password"
+              <PasswordInput
                 value={organizerPin}
                 onChange={(e) => setOrganizerPin(e.target.value)}
                 placeholder="Organizer recovery passcode"
-                className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
+                toggleLabel="organizer passcode"
+                className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
               />
             </>
           )}

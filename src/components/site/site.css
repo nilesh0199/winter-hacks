@@ -116,7 +116,7 @@ html.dark .site-nav__tab[data-active="1"] { background: transparent; }
     bottom: calc(14px + env(safe-area-inset-bottom)); pointer-events: auto;
     transform: none; transform-origin: 50% 100%; max-width: calc(100vw - 20px);
   }
-  .site-nav[data-mode="down"] .site-nav__pill { transform: translateY(160%); }
+  .site-nav[data-mode="down"] .site-nav__pill { transform: none; }
   .site-nav__tab { padding: 0 12px; height: 42px; }
   .site-nav__tab[data-active="1"] { padding: 0 18px 0 15px; font-size: 14px; }
   .site-nav__tab[data-active="0"] .site-nav__label { display: none; }

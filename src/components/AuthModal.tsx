@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { KeyRound, LogIn, UserPlus } from "lucide-react";
 import { Modal } from "./ui/Modal";
+import { PasswordInput } from "./ui/PasswordInput";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
 
 export interface AuthUserSummary {
@@ -37,13 +38,16 @@ export function AuthModal({
 
   useEffect(() => {
     if (!open) return;
+    setMode(initialMode);
+    setError(null);
+    setCognitoHint(null);
     fetch("/api/auth/providers", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) setCognitoReady(Boolean(d.cognitoGoogleConfigured));
       })
       .catch(() => setCognitoReady(false));
-  }, [open]);
+  }, [open, initialMode]);
 
   async function handlePasswordAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -157,15 +161,16 @@ export function AuthModal({
             <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted">
               Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
               autoComplete={
                 mode === "register" ? "new-password" : "current-password"
               }
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="6+ characters"
-              className="mt-1 w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
+              toggleLabel="password"
+              wrapperClassName="mt-1"
+              className="w-full rounded-xl border border-black/15 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
             />
           </div>
 

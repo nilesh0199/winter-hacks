@@ -8,13 +8,17 @@ import {
   ArrowRight,
   ChevronDown,
   Link2,
+  Lock,
+  LogIn,
   Plus,
   RefreshCw,
   Repeat,
   Sparkles,
+  UserPlus,
   Users,
   X,
 } from "lucide-react";
+import { AuthModal } from "./AuthModal";
 import {
   DEFAULT_CURRENCY,
   DEFAULT_TIMEZONE,
@@ -40,6 +44,7 @@ import {
   SmoothDatePicker,
   SmoothDateTimePicker,
 } from "./ui/SmoothDateTimePicker";
+import { PasswordInput } from "./ui/PasswordInput";
 import { SegmentedPillTabs } from "./ui/TapPillNav";
 
 interface DraftPerson {
@@ -92,6 +97,9 @@ export function CreateExchangeForm() {
   const [minCycleLength, setMinCycleLength] = useState<2 | 3>(3);
   const [organizerPin, setOrganizerPin] = useState("");
   const [signedInUser, setSignedInUser] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"register" | "login">("register");
 
   useEffect(() => {
     fetch("/api/auth/me", { cache: "no-store" })
@@ -99,7 +107,8 @@ export function CreateExchangeForm() {
       .then((d) => {
         if (d?.user?.username) setSignedInUser(d.user.username);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => setAuthChecked(true));
   }, []);
 
   // Room-first: starts empty so friends self-join via the shared link!
@@ -207,6 +216,11 @@ export function CreateExchangeForm() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 401) {
+          setSignedInUser(null);
+          setAuthMode("login");
+          setAuthOpen(true);
+        }
         setError(data.error || "Could not create room.");
         setSubmitting(false);
         return;
@@ -228,6 +242,94 @@ export function CreateExchangeForm() {
 
   const hostTzShort = getTimezoneOption(hostTimezone).shortLabel.split(" ")[0];
 
+  if (!authChecked) {
+    return (
+      <div className="card-cream relative min-h-[260px] min-w-0 overflow-hidden rounded-2xl border-2 shadow-[0_18px_42px_-20px_rgba(122,20,26,0.28)]">
+        <HolidayAirmailStripe heightClass="h-[5px]" />
+        <div className="space-y-4 p-6 sm:p-7">
+          <div className="skeleton-shimmer h-7 w-52 rounded-lg" />
+          <div className="skeleton-shimmer h-4 w-72 rounded-md" />
+          <div className="skeleton-shimmer mt-4 h-12 w-full rounded-xl" />
+          <div className="skeleton-shimmer h-12 w-full rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!signedInUser) {
+    return (
+      <div className="card-cream relative min-w-0 overflow-hidden rounded-2xl border-2 shadow-[0_18px_42px_-20px_rgba(122,20,26,0.28)]">
+        <HolidayAirmailStripe heightClass="h-[5px]" />
+        <HolidayPostmark
+          topText="WINTER ROOM"
+          centerText="2026"
+          bottomText="HOST ACCESS"
+          className="pointer-events-none absolute -right-3 top-6 hidden h-24 w-24 rotate-12 text-danger/15 sm:block"
+        />
+        <div className="relative p-6 sm:p-8">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accent/20 bg-accent-soft/60 text-accent">
+            <Lock className="h-5 w-5" />
+          </div>
+          <h2 className="mt-4 font-serif text-2xl font-medium tracking-tight text-ink sm:text-[1.75rem]">
+            Sign in before creating a room
+          </h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-muted">
+            Your exchange stays permanently linked to your account, so you can
+            always come back to lock exclusions, run the draw, and handle
+            dropouts without ever losing your host dashboard.
+          </p>
+
+          <ul className="mt-4 space-y-2 text-xs text-ink-muted">
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Takes 10 seconds — just pick a username &amp; password (no email required).
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              All rooms you host appear anytime under <strong>My Account</strong>.
+            </li>
+          </ul>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("register");
+                setAuthOpen(true);
+              }}
+              className="btn-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+            >
+              <UserPlus className="h-4 w-4" />
+              Create free account
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("login");
+                setAuthOpen(true);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-black/15 bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
+            >
+              <LogIn className="h-4 w-4" />
+              Sign in
+            </button>
+          </div>
+        </div>
+
+        <AuthModal
+          open={authOpen}
+          onClose={() => setAuthOpen(false)}
+          initialMode={authMode}
+          subtitle="Create a quick account or sign in so your exchange never gets lost."
+          onSuccess={(u) => {
+            setSignedInUser(u.username);
+            setError(null);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <form
       onSubmit={handleCreateRoom}
@@ -248,9 +350,14 @@ export function CreateExchangeForm() {
             <FestiveLottieSticker name="gift" className="h-8 w-8" />
             <span>Create a gift room</span>
           </h2>
-          <span className="rounded-full border border-gold/35 bg-gold-soft/70 px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-gold">
-            Step {step} of 3
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-accent/25 bg-accent-soft/50 px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
+              @{signedInUser}
+            </span>
+            <span className="rounded-full border border-gold/35 bg-gold-soft/70 px-2.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-gold">
+              Step {step} of 3
+            </span>
+          </div>
         </div>
 
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -479,15 +586,15 @@ export function CreateExchangeForm() {
                   ? `Host Passcode (optional — locked to @${signedInUser})`
                   : "Host Passcode (required to protect your dashboard)"}
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 value={organizerPin}
                 onChange={(e) => {
                   setOrganizerPin(e.target.value);
                   setError(null);
                 }}
                 placeholder="4+ chars so nobody can open your link without permission"
-                className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-xs text-ink outline-none focus:border-accent focus:bg-white"
+                toggleLabel="host passcode"
+                className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-xs text-ink outline-none focus:border-accent focus:bg-white dark:border-white/15 dark:focus:bg-[#151a40]"
               />
             </div>
           </motion.div>
