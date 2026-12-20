@@ -19,7 +19,7 @@ A constraint-aware, organizer-blind, remote-first Secret Santa platform built wi
    - Assignments are sealed with **AES-256-GCM**. Organizer endpoints strip assignments, delivery addresses, wishlists, and chat messages.
    - Participants communicate across two isolated channels: `To <Recipient>` (your identity hidden as `Your Secret Santa`) and `From My Santa` (giver identity hidden from you).
 5. **Zero-Waste AI Gift Fit Check (3-Tier Fallback)** (`src/lib/gift-fit/analyzer.ts`)
-   - Checks a giver's gift idea against the recipient's interests, sizes, and allergies/restrictions using Gemini (`GEMINI_API_KEY`) → OpenAI (`OPENAI_API_KEY`) → built-in deterministic smart analyzer so it never breaks offline or without API keys.
+   - Checks a giver's gift idea against the recipient's interests, sizes, and allergies/restrictions using Groq (`GROQ_API_KEY`, default `openai/gpt-oss-20b`) → Gemini (`GEMINI_API_KEY`, default `gemini-3.5-flash-lite`) → built-in deterministic smart analyzer so it never breaks offline or without API keys.
 6. **Account Privacy & Flexible Authentication** (`src/lib/auth/`)
    - Supports **Username & Password** (salted `scrypt`, no email required) and **Google Sign-In via Amazon Cognito (OAuth2 + PKCE)** backed by `HttpOnly` JWT sessions (`jose`), plus fallback Group Code + Name / PIN access.
 7. **Indian-First Multi-Timezone & Currency Ledger** (`src/lib/currencies.ts`)

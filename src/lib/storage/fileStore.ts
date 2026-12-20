@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { Exchange, UserAccount } from "../types";
 import type { StorageAdapter } from "./adapter";
+import { DynamoStorageAdapter } from "./dynamoStore";
 
 interface StoreShape {
   exchanges: Record<string, Exchange>;
@@ -165,4 +166,14 @@ class FileStorageAdapter implements StorageAdapter {
   }
 }
 
-export const storage: StorageAdapter = new FileStorageAdapter();
+const dynamoExchangesTable = process.env.DYNAMODB_EXCHANGES_TABLE?.trim();
+const dynamoUsersTable = process.env.DYNAMODB_USERS_TABLE?.trim();
+
+export const storage: StorageAdapter =
+  dynamoExchangesTable && dynamoUsersTable
+    ? new DynamoStorageAdapter({
+        exchangesTable: dynamoExchangesTable,
+        usersTable: dynamoUsersTable,
+        region: process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION,
+      })
+    : new FileStorageAdapter();

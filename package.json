@@ -11,6 +11,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
     "date-fns": "^4.4.0",
     "framer-motion": "^15.0.3",
     "jose": "^6.3.1",

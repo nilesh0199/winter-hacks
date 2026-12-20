@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.github
+.audit
+.data
+data
+.env
+.env.*
+!.env.example
+*.log
+tsconfig.tsbuildinfo
+README.md
+DESIGN.md
+RULES.md
+CONTRIBUTING.md

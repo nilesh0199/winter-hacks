@@ -1730,10 +1730,10 @@ export function ParticipantPortal({ token }: { token: string }) {
                           </p>
                           <p className="font-mono text-xs text-ink-subtle">
                             {giftFitReport.score}/100 ·{" "}
-                            {giftFitReport.poweredBy === "gemini"
-                              ? "Gemini AI"
-                              : giftFitReport.poweredBy === "openai"
-                                ? "OpenAI"
+                            {giftFitReport.poweredBy === "groq"
+                              ? "Groq AI"
+                              : giftFitReport.poweredBy === "gemini"
+                                ? "Gemini AI"
                                 : "Smart Gift Check"}
                           </p>
                         </div>

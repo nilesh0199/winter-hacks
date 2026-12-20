@@ -42,7 +42,7 @@ const QA = [
   ],
   [
     "Does the gift-fit check work without an AI key?",
-    "Yes. When a host configures Gemini or OpenAI it uses them for suggestions; otherwise a built-in fallback analyzer runs on the server automatically.",
+    "Yes. When a host configures Groq or Gemini it uses them for suggestions; otherwise a built-in fallback analyzer runs on the server automatically.",
   ],
   [
     "I forgot my link or PIN. How do I get back in?",

@@ -19,7 +19,7 @@ export interface GiftFitReport {
   wasteRisks: string[];
   alternatives: GiftAlternative[];
   profileEmpty?: boolean;
-  poweredBy: "gemini" | "openai" | "smart-analyzer";
+  poweredBy: "groq" | "gemini" | "smart-analyzer";
 }
 
 export interface GiftCheckContext {
@@ -458,8 +458,8 @@ export function analyzeGiftFitDeterministically(
 
 /**
  * Evaluates a Secret Santa's gift idea using a resilient 3-tier AI chain:
- * 1) Gemini (`GEMINI_API_KEY`) with 6s timeout
- * 2) OpenAI (`OPENAI_API_KEY`) with 6s timeout
+ * 1) Groq (`GROQ_API_KEY`, default `openai/gpt-oss-20b` — ultra-fast primary, 6s timeout)
+ * 2) Gemini (`GEMINI_API_KEY`, default `gemini-3.5-flash-lite` — stable GA fallback, 6s timeout)
  * 3) Built-in Zero-Waste Smart Analyzer (always succeeds locally/offline)
  */
 export async function evaluateGiftFit(
@@ -504,16 +504,59 @@ Recipient wishlist: ${JSON.stringify(ctx.recipientWishlist.map((w) => ({ title: 
     };
   };
 
-  // Tier 1: Gemini API
+  // Tier 1: Groq API (primary — fastest LPU inference, non-deprecated GA model)
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${groqKey}`,
+        },
+        signal: ctrl.signal,
+        body: JSON.stringify({
+          model: groqModel,
+          response_format: { type: "json_object" },
+          reasoning_format: "hidden",
+          reasoning_effort: "low",
+          messages: [{ role: "user", content: systemPrompt }],
+        }),
+      });
+      clearTimeout(timer);
+
+      if (res.ok) {
+        const data = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const rawText = data.choices?.[0]?.message?.content;
+        if (rawText) {
+          const normalized = normalizeReport(
+            JSON.parse(rawText) as Partial<GiftFitReport>,
+            "groq"
+          );
+          if (normalized) return normalized;
+        }
+      }
+    } catch {
+      // Fall through silently to Gemini / Smart Analyzer
+    }
+  }
+
+  // Tier 2: Gemini API fallback (stable GA low-latency replacement for deprecated 2.5-flash)
   const geminiKey = process.env.GEMINI_API_KEY;
   if (geminiKey) {
+    const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
     try {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 6000);
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
-          geminiKey
-        )}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          geminiModel
+        )}:generateContent?key=${encodeURIComponent(geminiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -537,45 +580,6 @@ Recipient wishlist: ${JSON.stringify(ctx.recipientWishlist.map((w) => ({ title: 
           const normalized = normalizeReport(
             JSON.parse(rawText) as Partial<GiftFitReport>,
             "gemini"
-          );
-          if (normalized) return normalized;
-        }
-      }
-    } catch {
-      // Fall through silently to OpenAI / Smart Analyzer
-    }
-  }
-
-  // Tier 2: OpenAI API fallback
-  const openAiKey = process.env.OPENAI_API_KEY;
-  if (openAiKey) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 6000);
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${openAiKey}`,
-        },
-        signal: ctrl.signal,
-        body: JSON.stringify({
-          model: "gpt-4o-mini",
-          response_format: { type: "json_object" },
-          messages: [{ role: "user", content: systemPrompt }],
-        }),
-      });
-      clearTimeout(timer);
-
-      if (res.ok) {
-        const data = (await res.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        const rawText = data.choices?.[0]?.message?.content;
-        if (rawText) {
-          const normalized = normalizeReport(
-            JSON.parse(rawText) as Partial<GiftFitReport>,
-            "openai"
           );
           if (normalized) return normalized;
         }

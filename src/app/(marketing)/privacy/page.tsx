@@ -124,7 +124,7 @@ export default function PrivacyPage() {
 
             <section id="ai">
               <h2>The gift-fit check</h2>
-              <p>When you check a gift idea, the app compares it against your recipient’s wishlist, Vibe Quiz answers, dealbreakers, and budget. If the server host has configured Gemini or OpenAI, those preference details may be sent to generate suggestions. Otherwise, the built-in server analyzer runs locally and nothing leaves the server.</p>
+              <p>When you check a gift idea, the app compares it against your recipient’s wishlist, Vibe Quiz answers, dealbreakers, and budget. If the server host has configured Groq or Gemini, those preference details may be sent to generate suggestions. Otherwise, the built-in server analyzer runs locally and nothing leaves the server.</p>
             </section>
 
             <section id="cookies">
