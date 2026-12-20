@@ -358,6 +358,11 @@ export function GroupInviteClient({
                   }
                   className="mt-1.5 w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-accent focus:bg-white"
                 />
+                <p className="mt-1.5 text-xs text-ink-muted">
+                  {invite.status === "draft"
+                    ? "Use a name you’ll remember (add your surname if someone shares your name). Forgot later? Check with your host or sign in."
+                    : "Enter the exact spelling you joined with. Forgot your name or PIN? Ask your host to check the roster or clear your PIN."}
+                </p>
               </div>
 
               {invite.status === "draft" && (

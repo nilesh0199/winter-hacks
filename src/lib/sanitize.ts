@@ -31,6 +31,7 @@ export interface OrganizerExchangeView {
   id: string;
   organizerCode: string;
   joinCode: string;
+  ownerUsername?: string;
   hasOrganizerPin: boolean;
   title: string;
   description?: string;
@@ -142,6 +143,7 @@ export function sanitizeForOrganizer(exchange: Exchange): OrganizerExchangeView 
     id: exchange.id,
     organizerCode: exchange.organizerCode,
     joinCode: exchange.joinCode || exchange.id.slice(-6).toUpperCase(),
+    ownerUsername: exchange.ownerUsername,
     hasOrganizerPin: Boolean(exchange.organizerPinHash),
     title: exchange.title,
     description: exchange.description,

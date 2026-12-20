@@ -9,10 +9,12 @@ import {
   CalendarClock,
   CheckCircle2,
   ClipboardList,
+  ExternalLink,
   Gift,
   GitBranch,
   KeyRound,
   Lock,
+  LogOut,
   Mail,
   Plus,
   RotateCcw,
@@ -23,6 +25,7 @@ import {
   Sparkles,
   Trash2,
   UserMinus,
+  UserPlus,
   Users,
 } from "lucide-react";
 import {
@@ -120,6 +123,7 @@ export function OrganizerDashboard({
   const [newName, setNewName] = useState("");
   const [newCity, setNewCity] = useState("");
   const [newTz, setNewTz] = useState(DEFAULT_TIMEZONE);
+  const [hostSelfBusy, setHostSelfBusy] = useState(false);
 
   // Add exclusion form
   const [exclGiver, setExclGiver] = useState("");
@@ -411,6 +415,51 @@ export function OrganizerDashboard({
     const data = await res.json();
     if (res.ok) setExchange(data);
     else setError(data.error || "Could not remove participant.");
+  }
+
+  async function handleHostJoin() {
+    setError(null);
+    setHostSelfBusy(true);
+    try {
+      const res = await fetch(`/api/exchanges/${organizerCode}/participants`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ joinAsHost: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not join exchange.");
+        return;
+      }
+      setExchange(data);
+      setToast("You joined this exchange!");
+      setTimeout(() => setToast(null), 2200);
+    } finally {
+      setHostSelfBusy(false);
+    }
+  }
+
+  async function handleHostLeave(participantId: string) {
+    setError(null);
+    setHostSelfBusy(true);
+    try {
+      const res = await fetch(
+        `/api/exchanges/${organizerCode}/participants?participantId=${encodeURIComponent(
+          participantId
+        )}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not leave exchange.");
+        return;
+      }
+      setExchange(data);
+      setToast("You left this exchange.");
+      setTimeout(() => setToast(null), 2200);
+    } finally {
+      setHostSelfBusy(false);
+    }
   }
 
   async function handleAddExclusion(e: React.FormEvent) {
@@ -1077,6 +1126,70 @@ export function OrganizerDashboard({
                 )}
               </div>
             </div>
+
+            {(() => {
+              const hostParticipant = exchange.ownerUsername
+                ? exchange.participants.find(
+                    (p) =>
+                      p.status === "active" &&
+                      p.claimedUsername &&
+                      p.claimedUsername === exchange.ownerUsername
+                  )
+                : undefined;
+              if (!exchange.ownerUsername && !hostParticipant) return null;
+              if (!hostParticipant && exchange.status !== "draft") return null;
+
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/25 bg-accent-soft/35 px-4 py-3 dark:border-indigo-400/30 dark:bg-indigo-950/35">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-ink">
+                      {hostParticipant
+                        ? `You’re participating as ${hostParticipant.name}`
+                        : "Want to join the gift draw too?"}
+                    </p>
+                    <p className="text-xs text-ink-muted">
+                      {hostParticipant
+                        ? "Linked to your account — no extra PIN needed."
+                        : `Join directly as @${exchange.ownerUsername} without using the invite link.`}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {hostParticipant ? (
+                      <>
+                        <Link
+                          href={`/r/${hostParticipant.revealToken}`}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Open my portal
+                        </Link>
+                        {exchange.status === "draft" && (
+                          <button
+                            type="button"
+                            disabled={hostSelfBusy}
+                            onClick={() => void handleHostLeave(hostParticipant.id)}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-danger/35 bg-white px-3.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger-soft/50 disabled:opacity-50 dark:bg-transparent"
+                          >
+                            <LogOut className="h-3.5 w-3.5" />
+                            Leave
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={hostSelfBusy}
+                        onClick={() => void handleHostJoin()}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+                      >
+                        <UserPlus className="h-3.5 w-3.5" />
+                        {hostSelfBusy ? "Joining…" : "Join exchange"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {exchange.status === "draft" && (
               <form

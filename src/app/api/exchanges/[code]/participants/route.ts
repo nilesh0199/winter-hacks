@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth/jwt";
 import { authorizeOrganizerAccess } from "@/lib/auth/organizerGuard";
 import { generateId, generateToken } from "@/lib/crypto/seal";
+import { pickRandomCodename } from "@/lib/festive";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
 
@@ -29,7 +31,56 @@ export async function POST(
     name?: string;
     city?: string;
     timezone?: string;
+    joinAsHost?: boolean;
   };
+
+  if (body.joinAsHost) {
+    const session = await getSessionUser(req);
+    if (!session) {
+      return NextResponse.json(
+        { error: "Sign in first to join directly as the host." },
+        { status: 401 }
+      );
+    }
+    const alreadyIn = existing.participants.some(
+      (p) =>
+        p.status === "active" &&
+        (p.userId === session.userId || p.claimedUsername === session.username)
+    );
+    if (alreadyIn) {
+      return NextResponse.json(sanitizeForOrganizer(existing));
+    }
+
+    const now = new Date().toISOString();
+    const hostName = (body.name ?? "").trim() || session.displayName || session.username;
+    const updated = await storage.updateExchange(existing.id, (curr) => ({
+      ...curr,
+      participants: [
+        {
+          id: generateId("part"),
+          name: hostName,
+          city: (body.city ?? "").trim() || undefined,
+          timezone: (body.timezone ?? curr.hostTimezone ?? "Asia/Kolkata").trim() || "Asia/Kolkata",
+          status: "active",
+          revealToken: generateToken(16),
+          userId: session.userId,
+          claimedUsername: session.username,
+          santaCodename: pickRandomCodename(),
+          hasRevealed: false,
+          assignmentVersion: 0,
+          wishlist: [],
+          updatedAt: now,
+        },
+        ...curr.participants,
+      ],
+    }));
+
+    if (!updated) {
+      return NextResponse.json({ error: "Exchange not found." }, { status: 404 });
+    }
+    return NextResponse.json(sanitizeForOrganizer(updated));
+  }
+
   const name = (body.name ?? "").trim();
   if (!name) {
     return NextResponse.json(

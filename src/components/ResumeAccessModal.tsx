@@ -165,6 +165,9 @@ export function ResumeAccessModal({
                 placeholder="Your name (as added by the organizer)"
                 className="w-full rounded-xl border border-black/10 bg-surface px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:bg-white"
               />
+              <p className="-mt-1 text-xs text-ink-muted">
+                Forgot your exact spelling or PIN? Ask your host to check the roster or clear your PIN.
+              </p>
               {(needsParticipantPin || participantPin) && (
                 <PasswordInput
                   inputMode="numeric"

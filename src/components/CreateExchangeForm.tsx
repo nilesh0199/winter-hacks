@@ -96,6 +96,7 @@ export function CreateExchangeForm() {
   const [hostTimezone, setHostTimezone] = useState(DEFAULT_TIMEZONE);
   const [minCycleLength, setMinCycleLength] = useState<2 | 3>(3);
   const [organizerPin, setOrganizerPin] = useState("");
+  const [includeHost, setIncludeHost] = useState(true);
   const [signedInUser, setSignedInUser] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -211,6 +212,7 @@ export function CreateExchangeForm() {
           hostTimezone,
           minCycleLength,
           organizerPin: organizerPin.trim() || undefined,
+          includeHost,
           participants,
         }),
       });
@@ -628,6 +630,25 @@ export function CreateExchangeForm() {
                 </div>
               </div>
             </div>
+
+            {/* Host self-participation toggle */}
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-black/10 bg-white/80 p-3.5 transition-colors hover:border-accent/35 dark:border-white/15 dark:bg-white/5">
+              <input
+                type="checkbox"
+                checked={includeHost}
+                onChange={(e) => setIncludeHost(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-black/25 accent-accent"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-ink">
+                  Include me (@{signedInUser}) in this gift draw
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  You’ll get your own secret portal right inside the room and under{" "}
+                  <strong>My Account</strong> — and you can leave or rejoin anytime before the draw.
+                </p>
+              </div>
+            </label>
 
             {/* Live Room Card Preview */}
             <div className="rounded-xl border border-dashed border-black/15 bg-surface p-4 text-xs">

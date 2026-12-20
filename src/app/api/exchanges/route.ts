@@ -4,6 +4,7 @@ import { attachOrganizerUnlockCookie } from "@/lib/auth/accessCookies";
 import { getSessionUser } from "@/lib/auth/jwt";
 import { getDefaultExchangeDates, validateExchangeDates } from "@/lib/currencies";
 import { generateId, generateToken, hashPin } from "@/lib/crypto/seal";
+import { pickRandomCodename } from "@/lib/festive";
 import { sanitizeForOrganizer } from "@/lib/sanitize";
 import { storage } from "@/lib/storage/fileStore";
 import type { Exchange, Participant } from "@/lib/types";
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
       hostTimezone?: string;
       minCycleLength?: 2 | 3;
       organizerPin?: string;
+      includeHost?: boolean;
       participants?: Array<{
         name: string;
         city?: string;
@@ -85,6 +87,31 @@ export async function POST(req: NextRequest) {
     const pinRaw = (body.organizerPin ?? "").trim();
 
     const defaults = getDefaultExchangeDates();
+    const hostTz = (body.hostTimezone ?? "Asia/Kolkata").trim() || "Asia/Kolkata";
+    const participantsWithHost: Participant[] = [...initialParticipants];
+    if (body.includeHost) {
+      const alreadyIncluded = participantsWithHost.some(
+        (p) => p.userId === session.userId || p.claimedUsername === session.username
+      );
+      if (!alreadyIncluded) {
+        const hostName = (session.displayName || session.username).trim();
+        participantsWithHost.unshift({
+          id: generateId("part"),
+          name: hostName,
+          timezone: hostTz,
+          status: "active",
+          revealToken: generateToken(16),
+          userId: session.userId,
+          claimedUsername: session.username,
+          santaCodename: pickRandomCodename(),
+          hasRevealed: false,
+          assignmentVersion: 0,
+          wishlist: [],
+          updatedAt: now,
+        });
+      }
+    }
+
     const organizerPinHash =
       pinRaw.length >= 4 ? hashPin(pinRaw, exchangeId) : undefined;
     const exchange: Exchange = {
@@ -104,11 +131,11 @@ export async function POST(req: NextRequest) {
       shippingDeadline: body.shippingDeadline || defaults.shippingDeadline,
       exchangeDate: body.exchangeDate || defaults.exchangeDate,
       exchangeTime: (body.exchangeTime ?? "20:00").trim() || "20:00",
-      hostTimezone: (body.hostTimezone ?? "Asia/Kolkata").trim() || "Asia/Kolkata",
+      hostTimezone: hostTz,
       minCycleLength: body.minCycleLength === 3 ? 3 : 2,
       organizerBlind: true,
       status: "draft",
-      participants: initialParticipants,
+      participants: participantsWithHost,
       exclusions: [],
       sealedAssignments: [],
       repairHistory: [],
