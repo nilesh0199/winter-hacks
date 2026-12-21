@@ -2,7 +2,7 @@
 
 **Team Bugging Bad** · Built for **WeMakeDevs × AWS Winter Hacks**
 
-**Live App:** [se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws](https://se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws) · **Repository:** [github.com/nilesh0199/winter-hacks](https://github.com/nilesh0199/winter-hacks)
+**Live App:** [se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws](https://se-fa4a1739adc3467198c1d7e12df6b227.ecs.ap-southeast-2.on.aws) · **YouTube Demo:** [github.com/nilesh0199/winter-hacks](https://www.youtube.com/watch?v=2oOvU4MXZXw)
 
 Normal Secret Santa apps just pull names from a hat. Add couples, late dropouts, or an organizer who shouldn't peek — and they break. **Secret Santa, Sorted** is a constraint-aware, organizer-blind gift exchange platform built with Next.js 15, TypeScript, Tailwind CSS, and Framer Motion, deployed live on **Amazon ECS Express Mode** with **Amazon DynamoDB** and **Amazon Cognito**.
 
