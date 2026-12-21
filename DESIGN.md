@@ -27,4 +27,8 @@ Anti-slop UI contract for all contributors and AI agents working on `nilesh0199/
 - **No pastel pill soup**: Replace repeating row pills with crisp `6px` inline status dots and clean monospace labels.
 - **No icon soup**: Keep icons strictly on global navigation and primary action triggers — strip decorative icons from repeating directory rows and metadata strings.
 - **No card-in-card nesting**: Group related sections using `1px` hairline dividers (`divide-y`, `border-t`) and whitespace rather than boxing every sub-element.
-- **Purposeful craft**: Keep high-frequency controls instant; anchor menus to trigger origins; preserve tactile human signatures (`WaxSealStamp`, `HoldToConfirmButton`, `SleepingCatIllustration`, `WinterVillageFooter`).
+- **Purposeful craft**: Keep high-frequency controls instant; anchor menus to trigger origins; preserve tactile human signatures (`WaxSealStamp`, `HoldToConfirmButton`, `SleepingCatIllustration`, `WinterVillageFooter`, `SantaHero`, `PasswordInput`).
+
+## 4. Dual Theme & Mobile Ergonomics
+- **Day ("Winter Stationery Dispatch")** uses the warm paper palette above; **Night ("Twilight Alpine")** switches cleanly to deep alpine twilight glass surfaces (`src/app/globals.css`) while keeping strong WCAG text contrast and accessible password visibility toggles on every secret input.
+- **Persistent Mobile Navigation**: Keep the floating bottom nav bar pinned on scroll (`src/components/site/site.css`) so mobile visitors can always switch routes without scrolling back to the top.

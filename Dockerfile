@@ -1,4 +1,4 @@
-# Multi-stage production Dockerfile for AWS App Runner / ECS Fargate
+# Multi-stage production Dockerfile for Amazon ECS Express Mode / ECS Fargate
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
